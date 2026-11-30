@@ -100,7 +100,7 @@ docker compose down          # les volumes db-data et uploads sont conservés
 À dire : 4 services (web = nginx 1.30 avec le front construit sous Node 24, php = PHP 8.5-FPM, db = MySQL 8.4 LTS,
 phpmyadmin = 5.2), mots de passe dans `.env` non versionné, healthcheck MySQL avant PHP, images publiées
 sur Docker Hub par GitHub Actions à chaque push sur `main`.
-Montrer la page Docker Hub avec `touchline-web` et `touchline-php`.
+Montrer https://hub.docker.com/u/azurus41 (`touchline-web` et `touchline-php`) et l'onglet Actions du dépôt GitHub.
 
 Attention : l'oral de nginx-web utilise le port 8080 et phpMyAdmin le 8081. Faire la partie compose en dernier,
 une fois tous les conteneurs des TP supprimés.
