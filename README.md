@@ -109,7 +109,7 @@ Il faut deux secrets dans le dépôt (Settings → Secrets and variables → Act
 Récupérer et lancer les images publiées sur un autre poste, sans rien construire :
 
 ```bash
-cp .env.example .env        # HUB_NAMESPACE=<identifiant Docker Hub>
+cp .env.example .env        # HUB_NAMESPACE=azurus41 (https://hub.docker.com/u/azurus41)
 docker compose --profile back pull
 docker compose --profile back up -d --no-build
 ```

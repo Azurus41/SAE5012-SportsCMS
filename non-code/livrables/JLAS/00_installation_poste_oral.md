@@ -72,13 +72,9 @@ cd SAE5012-SportsCMS
 Copy-Item .env.example .env
 ```
 
-> Tant que la pull request #3 n'est pas fusionnée, ce guide et la fiche n'existent que sur la branche
-> `docker/versions-et-hub`. Si `non-code\livrables\JLAS\07_fiche_oral.md` est absent après le clonage :
-> `git switch docker/versions-et-hub`.
-
 Ouvrir `.env` (`notepad .env`) et changer les deux mots de passe (`MYSQL_ROOT_PASSWORD`, `MYSQL_PASSWORD`)
-par n'importe quelle valeur. Si les images ont été publiées sur Docker Hub, mettre aussi
-`HUB_NAMESPACE=<identifiant Docker Hub d'Azur>` (lui demander).
+par n'importe quelle valeur. Vérifier que la ligne `HUB_NAMESPACE=azurus41` est bien présente : c'est le compte
+Docker Hub où sont publiées les images du projet (https://hub.docker.com/u/azurus41).
 
 ## Étape 4 — Télécharger toutes les images à l'avance (5–10 min)
 
@@ -89,14 +85,14 @@ docker pull nginx:alpine
 docker pull alpine
 ```
 
-Images du projet Touchline. **Cas A** — les images sont publiées sur Docker Hub (`HUB_NAMESPACE` renseigné) :
+Images du projet Touchline, récupérées depuis Docker Hub (`azurus41/touchline-web` et `azurus41/touchline-php`) :
 
 ```powershell
 docker compose --profile back pull
 ```
 
-**Cas B** — `pull` échoue sur `touchline-web` / `touchline-php` (« not found », « access denied ») :
-les construire sur le PC (5 min de plus) :
+Seulement si ce `pull` échoue sur `touchline-web` / `touchline-php` (« not found », « access denied ») :
+vérifier `HUB_NAMESPACE=azurus41` dans `.env`, sinon construire les images sur le PC (5 min de plus) :
 
 ```powershell
 docker compose --profile back build
@@ -108,7 +104,7 @@ docker compose --profile back build
 docker images
 ```
 
-Attendu : `nginx`, `alpine`, `mysql`, `phpmyadmin`, `touchline-web` et `touchline-php`.
+Attendu : `nginx`, `alpine`, `mysql`, `phpmyadmin`, `azurus41/touchline-web` et `azurus41/touchline-php`.
 
 ## Étape 5 — Lancer Touchline et préparer la base (5 min)
 
