@@ -1,5 +1,5 @@
 # PHP-FPM pour le back Symfony (API + back-office).
-FROM php:8.3-fpm-alpine
+FROM php:8.5-fpm-alpine
 
 RUN apk add --no-cache icu-dev libzip-dev git unzip \
  && docker-php-ext-install pdo_mysql intl zip opcache
