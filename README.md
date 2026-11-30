@@ -95,6 +95,8 @@ docker compose up -d --build                  # front sur :8080, phpMyAdmin sur 
 docker compose --profile back up -d --build   # + PHP-FPM, quand le dossier backend/ (Symfony) existe
 ```
 
+Préparer un PC Windows neuf pour l'oral Docker : [`non-code/livrables/JLAS/00_installation_poste_oral.md`](non-code/livrables/JLAS/00_installation_poste_oral.md).
+
 Versions : nginx 1.30 (stable), Node 24 LTS (build du front), PHP 8.5-FPM, MySQL 8.4 LTS, phpMyAdmin 5.2.
 
 ### Images sur Docker Hub
