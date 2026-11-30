@@ -1,7 +1,12 @@
 # Fiche de l'oral Docker (R508) — à garder à côté du clavier
 
-10 minutes maximum, temps de parole égal entre Azur et Ewen, démonstration sur machine.
-Diaporama d'appui : 11 diapos (la dernière contient les questions probables).
+**Règles de l'oral** : 10 minutes maximum, temps de parole égal entre Azur et Ewen, démonstration en direct
+sur une machine, diaporama d'appui remis à l'enseignant (11 diapos, la dernière contient les questions probables).
+
+PC pas encore prêt ? Suivre d'abord [`00_installation_poste_oral.md`](00_installation_poste_oral.md).
+
+**Comment lire cette fiche** : chaque bloc de code se copie-colle tel quel dans PowerShell, dans l'ordre.
+Les lignes qui commencent par `#` sont des remarques, pas des commandes. « À dire » = la phrase clé à prononcer.
 
 ## Avant de passer (5 min avant)
 
@@ -11,9 +16,7 @@ docker version                                # client Windows / serveur Linux
 # 2. Tout récupérer à l'avance : aucun téléchargement pendant l'oral
 docker pull nginx:alpine
 docker pull alpine
-cd <dossier du dépôt>
-copy .env.example .env                        # une seule fois
-docker compose --profile back pull            # images Touchline depuis Docker Hub
+cd $HOME\Documents\SAE5012-SportsCMS          # dossier du dépôt
 # 3. Nettoyer les restes des répétitions
 docker rm -f nginx-web web1 web2 alpine1 alpine2 serveur_web client 2>$null
 docker volume rm site-web 2>$null
@@ -54,6 +57,7 @@ Montrer le même conteneur dans l'onglet Containers de Docker Desktop.
 
 ### 6:00 – 7:30 · Azur — volumes et persistance
 ```powershell
+cd non-code\livrables\JLAS\tp1-fichiers        # là où se trouve index.html
 docker volume create site-web
 docker run -d --name web1 -p 8081:80 -v site-web:/usr/share/nginx/html nginx:alpine
 docker cp index.html web1:/usr/share/nginx/html/index.html
@@ -63,6 +67,7 @@ docker run -d --name web2 -p 8081:80 -v site-web:/usr/share/nginx/html nginx:alp
 # navigateur : la page est toujours là
 docker rm -f web2
 docker volume rm site-web
+cd ..\..\..\..                                   # retour à la racine du dépôt
 ```
 À dire : sans volume, le fichier copié disparaît avec la couche d'écriture du conteneur.
 
