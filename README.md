@@ -95,6 +95,28 @@ docker compose up -d --build                  # front sur :8080, phpMyAdmin sur 
 docker compose --profile back up -d --build   # + PHP-FPM, quand le dossier backend/ (Symfony) existe
 ```
 
+Préparer un PC Windows neuf pour l'oral Docker : [`non-code/livrables/JLAS/00_installation_poste_oral.md`](non-code/livrables/JLAS/00_installation_poste_oral.md).
+
+Versions : nginx 1.30 (stable), Node 24 LTS (build du front), PHP 8.5-FPM, MySQL 8.4 LTS, phpMyAdmin 5.2.
+
+### Images sur Docker Hub
+
+Les images `touchline-web` et `touchline-php` sont construites et publiées par GitHub Actions
+(`.github/workflows/docker-hub.yml`) à chaque push sur `main` : construction seule sur les pull requests.
+Il faut deux secrets dans le dépôt (Settings → Secrets and variables → Actions) : `DOCKERHUB_USERNAME` et
+`DOCKERHUB_TOKEN` (jeton Docker Hub en lecture/écriture).
+
+Récupérer et lancer les images publiées sur un autre poste, sans rien construire :
+
+```bash
+cp .env.example .env        # HUB_NAMESPACE=<identifiant Docker Hub>
+docker compose --profile back pull
+docker compose --profile back up -d --no-build
+```
+
+Publication à la main (sans GitHub Actions) : `docker login`, puis `docker compose --profile back build` et
+`docker compose --profile back push`.
+
 ## Fonctionnalités du front
 
 - **Accueil** : objets de sport en 3D (three.js / WebGL) en orbite autour du bouton « Créer un article » ;
@@ -119,4 +141,3 @@ docker compose --profile back up -d --build   # + PHP-FPM, quand le dossier back
 1. Back-office (EasyAdmin) sur les entités de `backend/src/Entity/`.
 2. Proxy des API open data à clé (`/api/proxy/{id}`, prévu dans `docs/api.md`, pas encore codé).
 3. Réinitialisation de mot de passe par e-mail.
-4. Publier les images sur un hub (`docker compose build && docker compose push`).
