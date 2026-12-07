@@ -1,0 +1,661 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Touchline — accueil « banc de touche »</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* Palette « Projecteurs » — voir direction-artistique.md §2. Toutes surchargeables par le moteur de thèmes. */
+:root{
+  --ink:#0D0F12; --hero-bg:#0D0F12; --page-bg:#F3F1EA; --surface:#FBFAF6;
+  --accent:#1F4BFF; --accent-on-dark:#5B7CFF; --signal:#C6F432;
+  --muted:#5A5E66; --muted-on-dark:#9AA0A8; --border:rgba(13,15,18,.14); --border-on-dark:rgba(243,241,234,.2);
+  --font-display:'Big Shoulders Display',Impact,'Arial Narrow',sans-serif; --font-body:'Inter',system-ui,sans-serif; --font-data:'JetBrains Mono',ui-monospace,monospace;
+  --ease-out:cubic-bezier(.2,.7,.2,1); --ease-in-out:cubic-bezier(.65,0,.35,1); --ease-snap:cubic-bezier(.3,1.4,.5,1); --spring:cubic-bezier(.3,1.2,.5,1);
+  --radius:4px; --gutter:20px; --halo:#1E7A4C;
+}
+@media (min-width:900px){:root{--gutter:48px}}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--page-bg);color:var(--ink);font-family:var(--font-body);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+a{color:inherit}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.hero :focus-visible,.dark :focus-visible{outline-color:var(--signal)}
+.wrap{max-width:1440px;margin:0 auto;padding:0 var(--gutter)}
+.mono{font-family:var(--font-data);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.disp{font-family:var(--font-display);font-weight:900;text-transform:uppercase;line-height:.88}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:80;opacity:.06;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+
+/* ---------- Boutons : M02 le crampon ---------- */
+.btn{display:inline-flex;align-items:center;gap:10px;height:46px;padding:0 20px;border-radius:var(--radius);border:1.5px solid var(--ink);background:var(--surface);color:var(--ink);font-weight:600;font-size:14px;text-decoration:none;cursor:pointer;transition:transform .2s var(--ease-out),box-shadow .2s var(--ease-out)}
+.btn:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 var(--ink)}
+.btn:active{transform:none;box-shadow:none;transition-duration:.08s}
+.btn-primary{background:var(--accent);border-color:var(--accent);color:#fff}
+.btn .arr{transition:transform .25s var(--ease-out)}
+.btn:hover .arr{transform:translateX(4px)}
+.dark .btn:hover,.hero .btn:hover{box-shadow:5px 5px 0 var(--signal)}
+.btn-signal{background:var(--signal);border-color:var(--signal);color:var(--ink)}
+
+/* ---------- En-tête (transparent sur la nuit, plein sur le jour) ---------- */
+.top{position:fixed;inset:0 0 auto;z-index:40;color:var(--page-bg);transition:background .35s,color .35s,border-color .35s;border-bottom:1px solid transparent}
+.top.scrolled{background:color-mix(in srgb,var(--hero-bg) 88%,transparent);backdrop-filter:blur(8px);border-color:var(--border-on-dark)}
+.top.light{background:color-mix(in srgb,var(--page-bg) 90%,transparent);backdrop-filter:blur(8px);color:var(--ink);border-color:var(--border)}
+.top .wrap{display:flex;align-items:center;justify-content:space-between;height:64px;gap:16px}
+.logo{display:inline-flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--font-display);font-weight:900;font-size:24px;letter-spacing:.02em}
+.mark{display:inline-flex;gap:3px;padding:6px;background:var(--accent)}
+.mark i{width:3px;height:14px;background:#fff;display:block}
+.nav{display:flex;gap:28px;align-items:center;font-size:14px;font-weight:500}
+.nav a{text-decoration:none;position:relative}
+.nav a.u::after{content:"";position:absolute;left:0;right:0;bottom:-4px;height:2px;background:currentColor;transform:scaleX(0);transform-origin:left;transition:transform .25s var(--ease-out)}
+.nav a.u:hover::after{transform:scaleX(1)}
+.nav .btn{height:38px;background:transparent;color:inherit;border-color:currentColor}
+@media (max-width:760px){.nav .u{display:none}}
+
+/* ---------- HERO : le banc de touche ---------- */
+.hero{position:relative;background:var(--hero-bg);color:var(--page-bg);min-height:100svh;padding-top:64px;overflow:hidden;
+  display:grid;grid-template-columns:minmax(360px,1fr) 1.25fr;grid-template-rows:1fr auto;--p:0}
+.halo{position:absolute;width:min(70vw,900px);aspect-ratio:1;left:var(--hx,58%);top:var(--hy,48%);transform:translate(-50%,-50%);border-radius:50%;
+  background:radial-gradient(circle,color-mix(in srgb,var(--halo) 55%,transparent) 0%,transparent 62%);opacity:0;transition:opacity .6s .6s,background .7s;pointer-events:none}
+.hero.go .halo{opacity:.55}
+.pitch{position:absolute;left:-10%;right:-10%;bottom:-6%;height:70%;pointer-events:none;transform:perspective(900px) rotateX(58deg);transform-origin:50% 100%}
+.pitch svg{position:absolute;inset:0;width:100%;height:100%;opacity:0;transition:opacity .5s}
+.pitch svg.on{opacity:1}
+.pitch svg *{fill:none;stroke:var(--page-bg);stroke-opacity:.22;stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1;vector-effect:non-scaling-stroke}
+.hero.go .pitch svg.on *{animation:draw 1.4s var(--ease-out) forwards}
+.pitch svg.on.redraw *{animation:draw 1.2s var(--ease-out) .3s forwards}
+@keyframes draw{to{stroke-dashoffset:0}}
+
+.title{grid-column:1 / 3;grid-row:1;align-self:start;z-index:2;padding:clamp(24px,5vh,56px) var(--gutter) 0;font-size:clamp(56px,min(7.4vw,11vh),124px);pointer-events:none}
+.title .ln{display:block;overflow:hidden;padding-bottom:.04em}
+.title .ln span{display:block}
+.title .ln:nth-child(2){padding-left:.9em}
+.title .hl{color:var(--signal)}
+.js .title .ln span{transform:translateY(105%)}
+.hero.go .title .ln span{animation:up .9s var(--ease-out) forwards;animation-delay:calc(.15s + var(--i) * 80ms)}
+@keyframes up{to{transform:none}}
+
+.slot{grid-column:2;grid-row:1;align-self:center;justify-self:start;width:min(32vw,50vh,460px);aspect-ratio:1;margin:6vh 0 0 -3vw}
+
+.card{grid-column:1;grid-row:1;align-self:end;z-index:6;margin:0 0 28px var(--gutter);max-width:420px;background:var(--page-bg);color:var(--ink);border:1.5px solid var(--page-bg);border-radius:var(--radius);
+  padding:20px;box-shadow:6px 6px 0 var(--accent-on-dark);display:flex;flex-direction:column;gap:12px}
+.card .meta{display:flex;justify-content:space-between;gap:12px;color:var(--muted)}
+.card h2{font-family:var(--font-display);font-weight:700;font-size:30px;line-height:.98;text-transform:uppercase}
+.card .ex{font-size:14.5px;color:var(--muted)}
+.mini{display:flex;flex-direction:column;gap:6px;border-top:1px solid var(--border);padding-top:12px}
+.bars{display:flex;align-items:flex-end;gap:6px;height:48px}
+.bars i{flex:1;background:var(--accent);height:var(--h);transform-origin:bottom;transform:scaleY(0)}
+.bars i:last-child{background:var(--ink)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.js .card .rv{opacity:0;transform:translateY(12px)}
+.card.in .rv{animation:rise .5s var(--ease-out) forwards;animation-delay:calc(var(--d) * 70ms)}
+.card.in .bars i{animation:grow .7s var(--ease-out) forwards;animation-delay:calc(.25s + var(--i) * 50ms)}
+@keyframes rise{to{opacity:1;transform:none}}
+@keyframes grow{to{transform:scaleY(1)}}
+
+.benchbar{grid-column:1 / 3;grid-row:2;position:relative;z-index:5;display:flex;align-items:flex-end;justify-content:space-between;gap:24px;padding:0 var(--gutter) 26px;min-height:132px}
+.touchline{position:absolute;left:var(--gutter);right:var(--gutter);top:76px;height:2px;background:var(--page-bg);opacity:.85;transform-origin:left;transform:scaleX(0)}
+.hero.go .touchline{animation:line 1s var(--ease-out) .3s forwards}
+@keyframes line{to{transform:scaleX(1)}}
+.navc{display:flex;align-items:center;gap:14px}
+.round{width:44px;height:44px;border-radius:50%;border:1.5px solid var(--page-bg);background:transparent;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;transition:background .2s,color .2s}
+.round:hover{background:var(--page-bg);color:var(--ink)}
+.idx{display:flex;align-items:baseline;gap:6px;margin-right:6px}
+.idx .of{color:var(--muted-on-dark)}
+.hint{color:var(--muted-on-dark)}
+.bslots{display:flex;gap:36px;align-items:flex-end}
+.bslot{width:76px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.bslot .ph{width:76px;height:76px}
+.bslot .nm{color:var(--muted-on-dark);white-space:nowrap;transition:color .25s}
+.js .navc,.js .bslot .nm{opacity:0;transition:opacity .5s}
+.hero.ready .navc,.hero.ready .bslot .nm{opacity:1}
+
+/* objets : une couche positionnée par le script à partir des emplacements ci-dessus */
+.objs{position:absolute;inset:0;z-index:4;pointer-events:none}
+.obj{position:absolute;left:0;top:0;padding:0;border:0;background:none;cursor:pointer;pointer-events:auto;transform-origin:50% 50%;
+  transition:transform .75s var(--spring);-webkit-tap-highlight-color:transparent;border-radius:50%}
+.obj .par{width:100%;height:100%;transition:transform .1s linear}
+.obj.front .par{transform:translateY(calc(var(--p) * -110px)) scale(calc(1 - var(--p) * .18))}
+.obj .drop{width:100%;height:100%}
+.js .obj .drop{opacity:0;transform:translateY(-70px)}
+.hero.go .obj .drop{animation:drop .75s var(--ease-snap) forwards;animation-delay:var(--dd)}
+@keyframes drop{to{opacity:1;transform:none}}
+.obj .tilt{width:100%;height:100%;transition:transform .25s ease-out;transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg))}
+.obj svg{width:100%;height:100%;display:block;overflow:visible;transition:filter .5s var(--ease-out)}
+.obj.bench svg{filter:grayscale(1) brightness(.85) blur(.6px)}
+.obj.bench:hover svg,.obj.bench:focus-visible svg{filter:none}
+.obj.bench:hover .tilt{transform:translateY(-12px)}
+.obj.front svg{filter:drop-shadow(14px 16px 0 var(--accent-on-dark))}
+.obj .spin{transform-origin:120px 120px;transform-box:view-box}
+.obj.front .spin{animation:spin 22s linear infinite}
+.obj.front .sway{animation:sway 4s ease-in-out infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes sway{50%{transform:rotate(7deg)}}
+
+/* odomètre M03 */
+.odo{display:inline-flex;font-variant-numeric:tabular-nums}
+.odo .d{height:1em;overflow:hidden;display:inline-block;line-height:1}
+.odo .col{display:flex;flex-direction:column;transition:transform .7s var(--ease-out)}
+.odo .col span{height:1em;line-height:1;text-align:center}
+.idx .odo{font-family:var(--font-display);font-weight:900;font-size:44px;color:var(--signal)}
+
+@media (max-width:900px){
+  .hero{grid-template-columns:1fr;grid-template-rows:auto auto auto auto;min-height:auto}
+  .title{grid-column:1;grid-row:1;font-size:clamp(48px,14vw,80px)}
+  .slot{grid-column:1;grid-row:2;width:min(64vw,320px);margin:8px 0 0;justify-self:center}
+  .halo{left:50%;top:44%;width:120vw}
+  .benchbar{grid-column:1;grid-row:3;flex-direction:column-reverse;align-items:stretch;min-height:0;gap:18px}
+  .touchline{top:76px}
+  .bslots{justify-content:center;gap:28px}
+  .bslot,.bslot .ph{width:64px}.bslot .ph{height:64px}
+  .navc{justify-content:center}
+  .hint{display:none}
+  .card{grid-column:1;grid-row:4;margin:8px var(--gutter) 40px;max-width:none}
+}
+
+/* ---------- Bandeau ---------- */
+.ticker{display:flex;align-items:center;background:var(--ink);color:var(--page-bg);overflow:hidden;border-top:1px solid var(--border-on-dark)}
+.ticker .track{flex:none;display:flex;gap:44px;padding:14px 0;white-space:nowrap;animation:tick 38s linear infinite;font-family:var(--font-display);font-weight:700;font-size:22px;text-transform:uppercase}
+.ticker.paused .track{animation-play-state:paused}
+.ticker .track span::after{content:"✦";margin-left:44px;color:var(--signal)}
+.ticker button{flex:none;margin:0 12px;height:32px;padding:0 12px;border-radius:999px;border:1px solid var(--border-on-dark);background:var(--ink);color:inherit;font-size:12px;cursor:pointer;position:relative;z-index:1}
+@keyframes tick{to{transform:translateX(-50%)}}
+
+/* ---------- Des données au récit (section épinglée) ---------- */
+.pin{height:320vh;position:relative}
+.sticky{position:sticky;top:0;height:100svh;display:grid;grid-template-columns:1fr 1.15fr;gap:48px;align-items:center;padding-top:64px}
+.steps h2{font-size:clamp(44px,5.6vw,84px);margin-bottom:36px}
+.step{display:grid;grid-template-columns:56px 1fr;gap:4px 16px;padding:18px 0;border-top:1px solid var(--border);opacity:.35;transition:opacity .4s}
+.step.on{opacity:1}
+.step .n{font-family:var(--font-display);font-weight:900;font-size:40px;line-height:1;color:var(--accent);grid-row:span 2}
+.step h3{font-family:var(--font-display);font-weight:700;font-size:28px;text-transform:uppercase;line-height:1}
+.step p{color:var(--muted);font-size:15px;max-width:46ch}
+.prog{height:2px;background:var(--border);margin-top:4px;position:relative}
+.prog i{position:absolute;inset:0;background:var(--accent);transform-origin:left;transform:scaleX(var(--pp,0))}
+.screen{position:relative;height:min(460px,62vh);background:var(--surface);border:1.5px solid var(--ink);border-radius:var(--radius);box-shadow:8px 8px 0 var(--ink);overflow:hidden}
+.screen .bar{height:34px;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;padding:0 12px}
+.screen .bar i{width:9px;height:9px;border-radius:50%;background:var(--border)}
+.screen .bar span{margin-left:10px;color:var(--muted)}
+.layer{position:absolute;left:28px;right:28px;top:62px;bottom:28px;transition:opacity .6s var(--ease-out),transform .8s var(--ease-in-out)}
+.csv{font-family:var(--font-data);font-size:13px;display:grid;grid-template-columns:repeat(3,1fr)}
+.csv span{padding:9px 10px;border-bottom:1px solid var(--border)}
+.csv .h{background:#E3E8FF;font-weight:500}
+.csv .num{color:var(--accent)}
+.chips{display:flex;gap:6px;margin-top:14px}
+.chip{font-family:var(--font-data);font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--ink)}
+.chip.n{background:var(--accent);border-color:var(--accent);color:#fff}
+.l-chart{display:flex;flex-direction:column;gap:10px;transform-origin:50% 0}
+.l-chart .bars{height:220px;gap:10px}
+.l-chart .axis{display:flex;justify-content:space-between;color:var(--muted)}
+.l-art{display:flex;flex-direction:column;gap:10px}
+.l-art .t{font-family:var(--font-display);font-weight:900;font-size:34px;text-transform:uppercase;line-height:.95}
+.skel{height:9px;border-radius:2px;background:var(--border)}
+.stars{display:flex;gap:4px;color:var(--accent);margin-top:auto}
+.stars svg{width:24px;height:24px;transition:transform .25s var(--ease-snap)}
+.stars svg path{fill:transparent;transition:fill .15s}
+/* états de l'écran */
+.screen .l-csv{opacity:1}
+.screen .l-chart{opacity:0;transform:translateY(20px)}
+.screen .l-art{opacity:0}
+.screen.s1 .l-csv,.screen.s2 .l-csv{opacity:0;transform:translateX(-40px)}
+.screen.s1 .l-chart{opacity:1;transform:none}
+.screen.s1 .l-chart .bars i,.screen.s2 .l-chart .bars i{animation:grow .7s var(--ease-out) forwards;animation-delay:calc(.2s + var(--i) * 60ms)}
+.screen.s2 .l-chart{opacity:1;transform:translateY(108px) scale(.62)}
+.screen.s2 .l-chart .axis{opacity:0}
+.screen.s2 .l-art{opacity:1}
+.screen.s2 .stars svg:nth-child(-n+4) path{fill:currentColor}
+.screen.s2 .stars svg{transition-delay:calc(var(--i) * 60ms + .5s)}
+.screen.s2 .stars svg path{transition-delay:calc(var(--i) * 60ms + .5s)}
+@media (max-width:900px){
+  .pin{height:auto}
+  .sticky{position:static;height:auto;grid-template-columns:1fr;padding:72px var(--gutter);gap:28px}
+  .step{opacity:1}
+  .screen{height:380px}
+}
+
+/* ---------- Chiffres ---------- */
+.stats{padding:96px 0;border-top:1px solid var(--border)}
+.stats .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.stat{border-top:2px solid var(--ink);padding-top:16px;display:flex;flex-direction:column;gap:6px}
+.stat .odo{font-family:var(--font-display);font-weight:900;font-size:clamp(84px,11vw,160px);color:var(--ink)}
+.stat p{color:var(--muted)}
+@media (max-width:900px){.stats .row{grid-template-columns:1fr}}
+
+/* ---------- À la une ---------- */
+.news{padding:0 0 110px}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:24px;margin-bottom:40px;flex-wrap:wrap}
+.sec-head h2{font-size:clamp(44px,6vw,84px)}
+.cards{display:grid;grid-template-columns:1.3fr 1fr 1fr;gap:20px}
+.acard{text-decoration:none;display:flex;flex-direction:column;gap:14px}
+.thumb{aspect-ratio:4/3;border:1.5px solid var(--ink);border-radius:var(--radius);overflow:hidden;position:relative;background:var(--ink);transition:transform .2s var(--ease-out),box-shadow .2s var(--ease-out)}
+.acard:hover .thumb{transform:translate(-2px,-2px);box-shadow:4px 4px 0 var(--ink)}
+.thumb .hl{position:absolute;inset:0;background:radial-gradient(circle at 70% 40%,color-mix(in srgb,var(--c) 60%,transparent),transparent 60%)}
+.thumb svg{position:absolute;inset:0;width:100%;height:100%;transition:transform .7s var(--ease-out)}
+.thumb svg *{fill:none;stroke:var(--page-bg);stroke-width:2;stroke-opacity:.45}
+.acard:hover .thumb svg{transform:scale(1.06)}
+.acard h3{font-family:var(--font-display);font-weight:700;font-size:30px;line-height:1;text-transform:uppercase;background:linear-gradient(var(--accent),var(--accent)) 0 100%/0 3px no-repeat;transition:background-size .45s var(--ease-out);display:inline;padding-bottom:2px}
+.acard:hover h3{background-size:100% 3px}
+.acard .meta{color:var(--muted)}
+@media (max-width:900px){.cards{grid-template-columns:1fr}}
+
+/* ---------- Appel aux auteurs + M09 ---------- */
+.cta{background:var(--accent);color:#fff;padding:110px 0;overflow:hidden}
+.cta .wrap{display:grid;grid-template-columns:1fr 1.1fr;gap:48px;align-items:center}
+.cta h2{font-size:clamp(60px,8.5vw,140px)}
+.cta p{max-width:420px;margin:20px 0 28px;color:rgba(255,255,255,.85)}
+.cta .btn{background:#fff;border-color:#fff}
+.cta .btn:hover{box-shadow:5px 5px 0 var(--ink)}
+.editor{background:var(--surface);color:var(--ink);border:1.5px solid var(--ink);border-radius:var(--radius);box-shadow:10px 10px 0 var(--ink);overflow:hidden}
+.ed-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 14px;border-bottom:1px solid var(--border)}
+.tools{display:flex;gap:4px}
+.tools b{width:28px;height:28px;border-radius:3px;display:inline-flex;align-items:center;justify-content:center;font-size:13px;color:var(--muted);border:1px solid var(--border);font-weight:600}
+.pub{height:32px;padding:0 14px;border-radius:3px;background:var(--ink);color:#fff;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;transition:background .3s}
+.pub .ck{width:14px;height:14px}
+.pub .ck path{stroke-dasharray:1;stroke-dashoffset:1}
+.editor.done .pub{background:#12795a}
+.editor.done .pub .ck path{animation:draw .5s var(--ease-out) forwards}
+.ed-body{padding:18px;display:flex;flex-direction:column;gap:10px;min-height:330px}
+.blk{display:grid;grid-template-columns:18px 1fr;gap:8px;align-items:start;padding:10px;border:1px solid var(--border);border-radius:3px;opacity:0;transform:translateY(14px)}
+.blk .grip{color:var(--muted);font-size:14px;line-height:1;margin-top:2px;letter-spacing:-2px}
+.blk .lbl{color:var(--muted);font-size:10px}
+.blk .t{font-family:var(--font-display);font-weight:900;font-size:28px;text-transform:uppercase;line-height:1}
+.blk .bars{height:80px}
+.editor.play .blk{animation:rise .5s var(--ease-out) forwards}
+.editor.play .blk:nth-child(2){animation-delay:.4s}.editor.play .blk:nth-child(3){animation-delay:.8s}
+.editor.play .blk .bars i{animation:grow .6s var(--ease-out) forwards;animation-delay:calc(1.1s + var(--i) * 60ms)}
+.typed{display:inline-block;overflow:hidden;white-space:nowrap;vertical-align:bottom;max-width:0;border-right:2px solid var(--accent)}
+.editor.play .typed{animation:type 1s steps(22) .5s forwards}
+@keyframes type{to{max-width:100%}}
+.replay{margin-top:14px;background:none;border:1px solid rgba(255,255,255,.6);color:#fff;border-radius:999px;height:32px;padding:0 14px;font-size:12px;cursor:pointer}
+@media (max-width:900px){.cta .wrap{grid-template-columns:1fr}}
+
+/* ---------- Pied de page ---------- */
+.foot{padding:56px 0 24px}
+.word{font-family:var(--font-display);font-weight:900;font-size:clamp(80px,21vw,360px);line-height:.8;text-transform:uppercase;letter-spacing:-.01em;
+  color:transparent;-webkit-text-stroke:1.5px var(--ink);background:linear-gradient(var(--accent),var(--accent)) 0 0/0% 100% no-repeat;-webkit-background-clip:text;background-clip:text;transition:background-size 1.4s var(--ease-out)}
+.word.seen{background-size:100% 100%}
+.foot .row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:24px;color:var(--muted)}
+
+.reveal{opacity:0;transform:translateY(28px);transition:opacity .8s var(--ease-out),transform .8s var(--ease-out);transition-delay:calc(var(--d,0) * 110ms)}
+.reveal.seen{opacity:1;transform:none}
+html:not(.js) .reveal{opacity:1;transform:none}
+
+/* ---------- Repères des codes d'animation (aide à la mise en place) ---------- */
+.codes-btn{position:fixed;left:50%;transform:translateX(-50%);bottom:14px;white-space:nowrap;z-index:90;height:36px;padding:0 14px;border-radius:999px;border:1.5px solid var(--ink);background:var(--signal);color:var(--ink);font-family:var(--font-data);font-size:11px;text-transform:uppercase;cursor:pointer}
+.codes [data-m]{outline:1.5px dashed #ff3d8b;outline-offset:2px}
+.codes [data-m]:not(.abs){position:relative}
+.codes [data-m]::before{content:attr(data-m);position:absolute;left:0;top:0;transform:translateY(-100%);z-index:95;background:#ff3d8b;color:#fff;font:500 10px/1 var(--font-data);padding:4px 6px;white-space:nowrap;pointer-events:none}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;transition-duration:.01ms!important;transition-delay:0s!important}
+}
+.hero.fast *{animation-duration:.4s!important;animation-delay:0s!important}
+</style>
+</head>
+<body>
+<script>document.documentElement.classList.add('js')</script>
+
+<header class="top" id="top">
+  <div class="wrap">
+    <a class="logo" href="#"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>TOUCHLINE</a>
+    <nav class="nav" aria-label="Navigation principale">
+      <a class="u" href="#articles">Articles</a>
+      <a class="u" href="#recit">Comment ça marche</a>
+      <a class="u" href="#">Auteurs</a>
+      <a class="btn" href="#">Connexion</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" id="hero" aria-label="Choisissez un sport">
+    <div class="halo abs" id="halo" data-m="M07 halo" aria-hidden="true"></div>
+    <div class="pitch" id="pitch" data-m="M01 tracé" aria-hidden="true"></div>
+
+    <h1 class="title disp" data-m="M04 masque">
+      <span class="ln"><span style="--i:0">Le sport</span></span>
+      <span class="ln"><span style="--i:1">raconté par</span></span>
+      <span class="ln"><span style="--i:2" class="hl">les données.</span></span>
+    </h1>
+
+    <div class="slot" id="slot" aria-hidden="true"></div>
+
+    <article class="card" id="card" aria-live="polite" data-m="M02 crampon · fiche 6.4">
+      <div class="meta mono rv" style="--d:0"><span id="cSport">Football · à la une</span><span><span class="odo" id="cCount"></span> <span id="cWord">articles</span></span></div>
+      <h2 class="rv" style="--d:1" id="cTitle">Le pressing haut change le jeu</h2>
+      <p class="ex rv" style="--d:2" id="cEx">Récupérations hautes, PPDA et zones de récupération : six semaines de données pour mesurer l'effet du pressing.</p>
+      <div class="mini rv" style="--d:3">
+        <span class="mono" style="color:var(--muted)" id="cChart">Récupérations hautes par match · sem. 1–6</span>
+        <div class="bars" id="cBars"></div>
+      </div>
+      <div class="actions rv" style="--d:4">
+        <a class="btn btn-primary" href="#articles">Lire l'article <span class="arr" aria-hidden="true">→</span></a>
+        <a class="btn" href="#articles" id="cAll">Tout le football</a>
+      </div>
+    </article>
+
+    <div class="benchbar">
+      <div class="touchline abs" aria-hidden="true"></div>
+      <div class="navc">
+        <span class="idx" data-m="M03 tableau de score"><span class="odo" id="idx"></span><span class="of mono">/ 04</span></span>
+        <button class="round" id="prev" aria-label="Sport précédent"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 18l-6-6 6-6"/></svg></button>
+        <button class="round" id="next" aria-label="Sport suivant"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18l6-6-6-6"/></svg></button>
+        <span class="hint mono">Cliquez un remplaçant · glissez · ← →</span>
+      </div>
+      <div class="bslots" id="bslots" data-m="M06 entrée en jeu"></div>
+    </div>
+
+    <div class="objs" id="objs"></div>
+  </section>
+
+  <div class="ticker" id="ticker">
+    <button id="tickBtn" aria-pressed="false">Pause</button>
+    <div class="track" aria-hidden="true">
+      <span>Football · 3 articles</span><span>Basket-ball · 1 article</span><span>Athlétisme · 2 articles</span><span>Tennis · 1 article</span><span>9 visualisations interactives</span><span>Notes bloc par bloc</span>
+      <span>Football · 3 articles</span><span>Basket-ball · 1 article</span><span>Athlétisme · 2 articles</span><span>Tennis · 1 article</span><span>9 visualisations interactives</span><span>Notes bloc par bloc</span>
+    </div>
+  </div>
+
+  <section class="pin" id="recit">
+    <div class="wrap sticky">
+      <div class="steps">
+        <h2 class="disp">Des données<br>au récit</h2>
+        <div class="step on" data-s="0"><span class="n">01</span><h3>Le fournisseur dépose</h3><p>CSV, JSON ou API open data. Le système détecte les variables ; le fournisseur choisit catégorielle ou numérique.</p></div>
+        <div class="step" data-s="1"><span class="n">02</span><h3>L'auteur met en scène</h3><p>Il choisit le jeu de données, le graphique et les couleurs. Les graphiques incompatibles sont désactivés.</p></div>
+        <div class="step" data-s="2"><span class="n">03</span><h3>L'abonné note</h3><p>Chaque bloc de l'article reçoit de 0 à 5 étoiles : les auteurs savent ce qui fonctionne.</p></div>
+        <div class="prog" id="prog"><i></i></div>
+      </div>
+      <div class="screen" id="screen" data-m="Section épinglée · 6.5">
+        <div class="bar"><i></i><i></i><i></i><span class="mono">touchline / pressing-haut</span></div>
+        <div class="layer l-csv">
+          <div class="csv">
+            <span class="h">semaine</span><span class="h">équipe</span><span class="h">récup_hautes</span>
+            <span>1</span><span>Domicile</span><span class="num">[n]</span>
+            <span>2</span><span>Domicile</span><span class="num">[n]</span>
+            <span>3</span><span>Domicile</span><span class="num">[n]</span>
+            <span>4</span><span>Domicile</span><span class="num">[n]</span>
+            <span>5</span><span>Domicile</span><span class="num">[n]</span>
+          </div>
+          <div class="chips"><span class="chip">catégorielle</span><span class="chip">catégorielle</span><span class="chip n">numérique</span></div>
+        </div>
+        <div class="layer l-art">
+          <span class="t">Le pressing haut change le jeu</span>
+          <div class="skel" style="width:92%"></div><div class="skel" style="width:76%"></div>
+          <div class="stars" aria-hidden="true">
+            <svg style="--i:0" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z" stroke="currentColor" stroke-width="2"/></svg>
+            <svg style="--i:1" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z" stroke="currentColor" stroke-width="2"/></svg>
+            <svg style="--i:2" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z" stroke="currentColor" stroke-width="2"/></svg>
+            <svg style="--i:3" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z" stroke="currentColor" stroke-width="2"/></svg>
+            <svg style="--i:4" viewBox="0 0 24 24"><path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z" stroke="currentColor" stroke-width="2"/></svg>
+          </div>
+        </div>
+        <div class="layer l-chart">
+          <span class="mono" style="color:var(--muted)">Récupérations hautes par match</span>
+          <div class="bars"><i style="--h:38%;--i:0"></i><i style="--h:45%;--i:1"></i><i style="--h:52%;--i:2"></i><i style="--h:49%;--i:3"></i><i style="--h:66%;--i:4"></i><i style="--h:84%;--i:5"></i></div>
+          <div class="axis mono"><span>S1</span><span>S2</span><span>S3</span><span>S4</span><span>S5</span><span>S6</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="stats">
+    <div class="wrap row">
+      <div class="stat reveal" style="--d:0" data-m="M03"><span class="odo" data-v="4"></span><p>sports couverts, et la liste s'allonge</p></div>
+      <div class="stat reveal" style="--d:1" data-m="M03"><span class="odo" data-v="9"></span><p>types de visualisations interactives</p></div>
+      <div class="stat reveal" style="--d:2" data-m="M03"><span class="odo" data-v="6"></span><p>rôles, du visiteur à l'administrateur</p></div>
+    </div>
+  </section>
+
+  <section class="news" id="articles">
+    <div class="wrap">
+      <div class="sec-head reveal"><h2 class="disp">À la une</h2><a class="btn" href="#">Toutes les publications <span class="arr" aria-hidden="true">→</span></a></div>
+      <div class="cards" id="cards" data-m="M02 · M01 soulignement"></div>
+    </div>
+  </section>
+
+  <section class="cta dark">
+    <div class="wrap">
+      <div class="reveal">
+        <span class="mono">Auteurs · éditeurs · fournisseurs</span>
+        <h2 class="disp" style="margin-top:14px">Racontez<br>votre sport.</h2>
+        <p>Un éditeur par blocs, des jeux de données prêts à l'emploi et des graphiques qui se règlent en trois clics.</p>
+        <a class="btn" href="#">Écrire un article <span class="arr" aria-hidden="true">→</span></a>
+      </div>
+      <div>
+        <div class="editor" id="editor" data-m="M09 éditeur qui se compose">
+          <div class="ed-top">
+            <div class="tools" aria-hidden="true"><b>↶</b><b>↷</b><b>B</b><b><i>I</i></b><b>≡</b></div>
+            <span class="pub">Publier <svg class="ck" viewBox="0 0 16 16" fill="none" stroke="#fff" stroke-width="2.2"><path d="M3 8.5l3 3 7-7" pathLength="1"/></svg></span>
+          </div>
+          <div class="ed-body">
+            <div class="blk"><span class="grip">⋮⋮</span><div><span class="lbl mono">Titre</span><div class="t"><span class="typed">Le deuxième service</span></div></div></div>
+            <div class="blk"><span class="grip">⋮⋮</span><div><span class="lbl mono">Texte</span><div class="skel" style="width:94%;margin-top:6px"></div><div class="skel" style="width:70%;margin-top:6px"></div></div></div>
+            <div class="blk"><span class="grip">⋮⋮</span><div><span class="lbl mono">Graphique · barres · vitesse_service</span><div class="bars" style="margin-top:8px"><i style="--h:60%;--i:0"></i><i style="--h:64%;--i:1"></i><i style="--h:58%;--i:2"></i><i style="--h:71%;--i:3"></i><i style="--h:77%;--i:4"></i><i style="--h:90%;--i:5"></i></div></div></div>
+          </div>
+        </div>
+        <button class="replay" id="edReplay">Rejouer la démonstration</button>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <div class="word" id="word" data-m="M01 remplissage" aria-hidden="true">Touchline</div>
+    <div class="row mono"><span>SAÉ 501.2 · CMS de data storytelling sportif</span><span>Maquette « banc de touche » · valeurs d'illustration</span></div>
+  </div>
+</footer>
+
+<button class="codes-btn" id="codesBtn" aria-pressed="false">Afficher les codes d'animation</button>
+
+<script>
+(() => {
+  const INK = '#0D0F12', ACC = '#1F4BFF';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const $ = (s) => document.querySelector(s);
+
+  /* ---------- Dessins des objets (à plat + contour encre) ---------- */
+  const poly = (cx, cy, r, n, rot) => Array.from({ length: n }, (_, k) => { const a = rot + k * 2 * Math.PI / n; return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`; }).join(' ');
+  const star = (cx, cy, R, r) => Array.from({ length: 10 }, (_, k) => { const a = -Math.PI / 2 + k * Math.PI / 5, d = k % 2 ? r : R; return `${(cx + d * Math.cos(a)).toFixed(1)},${(cy + d * Math.sin(a)).toFixed(1)}`; }).join(' ');
+  function football(id) {
+    let seams = '', outer = '';
+    for (let k = 0; k < 5; k++) {
+      const a = -Math.PI / 2 + k * 2 * Math.PI / 5, b = a + Math.PI / 5;
+      seams += `<line x1="${120 + 32 * Math.cos(a)}" y1="${120 + 32 * Math.sin(a)}" x2="${120 + 68 * Math.cos(a)}" y2="${120 + 68 * Math.sin(a)}"/>`;
+      outer += `<polygon points="${poly(120 + 100 * Math.cos(b), 120 + 100 * Math.sin(b), 32, 5, b + Math.PI)}"/>`;
+    }
+    return `<defs><clipPath id="${id}"><circle cx="120" cy="120" r="100"/></clipPath></defs><g class="spin"><circle cx="120" cy="120" r="100" fill="#F5F5F0"/>
+      <g clip-path="url(#${id})"><polygon points="${poly(120, 120, 32, 5, -Math.PI / 2)}" fill="${INK}"/><g fill="${INK}">${outer}</g><g stroke="${INK}" stroke-width="4">${seams}</g></g>
+      <circle cx="120" cy="120" r="100" fill="none" stroke="${INK}" stroke-width="5"/></g>`;
+  }
+  const basketball = (id) => `<defs><clipPath id="${id}"><circle cx="120" cy="120" r="100"/></clipPath></defs><g class="spin"><circle cx="120" cy="120" r="100" fill="#EE7B30"/>
+    <g clip-path="url(#${id})" fill="none" stroke="${INK}" stroke-width="5"><path d="M120 20V220M20 120H220M50 45Q125 120 50 195M190 45Q115 120 190 195"/></g>
+    <circle cx="120" cy="120" r="100" fill="none" stroke="${INK}" stroke-width="5"/></g>`;
+  const tennis = (id) => `<defs><clipPath id="${id}"><circle cx="120" cy="120" r="100"/></clipPath></defs><g class="spin"><circle cx="120" cy="120" r="100" fill="#D6EC45"/>
+    <g clip-path="url(#${id})" fill="none" stroke-linecap="round"><path d="M30 62C98 92 98 148 30 178M210 62C142 92 142 148 210 178" stroke="${INK}" stroke-width="13"/><path d="M30 62C98 92 98 148 30 178M210 62C142 92 142 148 210 178" stroke="#fff" stroke-width="7"/></g>
+    <circle cx="120" cy="120" r="100" fill="none" stroke="${INK}" stroke-width="5"/></g>`;
+  const medal = () => `<g class="sway" style="transform-origin:120px 10px">
+    <polygon points="72,0 112,0 140,96 100,96" fill="${ACC}" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+    <polygon points="168,0 128,0 100,96 140,96" fill="#fff" stroke="${INK}" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="120" cy="150" r="72" fill="#F2B630" stroke="${INK}" stroke-width="5"/><circle cx="120" cy="150" r="52" fill="none" stroke="${INK}" stroke-width="3" stroke-dasharray="6 6"/>
+    <polygon points="${star(120, 152, 32, 13)}" fill="#fff" stroke="${INK}" stroke-width="4" stroke-linejoin="round"/></g>`;
+
+  const F = {
+    football: `<rect x="40" y="40" width="920" height="560"/><line x1="500" y1="40" x2="500" y2="600"/><circle cx="500" cy="320" r="80"/><rect x="40" y="170" width="150" height="300"/><rect x="810" y="170" width="150" height="300"/><rect x="40" y="250" width="55" height="140"/><rect x="905" y="250" width="55" height="140"/>`,
+    basketball: `<rect x="40" y="60" width="920" height="520"/><line x1="500" y1="60" x2="500" y2="580"/><circle cx="500" cy="320" r="70"/><rect x="40" y="250" width="190" height="140"/><rect x="770" y="250" width="190" height="140"/><path d="M40 90H120A240 240 0 0 1 120 550H40"/><path d="M960 90H880A240 240 0 0 0 880 550H960"/>`,
+    tennis: `<rect x="100" y="100" width="800" height="440"/><line x1="100" y1="150" x2="900" y2="150"/><line x1="100" y1="490" x2="900" y2="490"/><line x1="300" y1="150" x2="300" y2="490"/><line x1="700" y1="150" x2="700" y2="490"/><line x1="300" y1="320" x2="700" y2="320"/><line x1="500" y1="80" x2="500" y2="560"/>`,
+    athletisme: Array.from({ length: 6 }, (_, k) => `<rect x="${80 + k * 30}" y="${90 + k * 30}" width="${840 - k * 60}" height="${460 - k * 60}" rx="${230 - k * 30}"/>`).join('') + `<line x1="520" y1="90" x2="520" y2="240"/>`,
+  };
+
+  const SPORTS = [
+    { key: 'football', label: 'Football', all: 'Tout le football', halo: '#1E7A4C', count: 3, draw: football,
+      title: 'Le pressing haut change le jeu', ex: "Récupérations hautes, PPDA et zones de récupération : six semaines de données pour mesurer l'effet du pressing.",
+      chart: 'Récupérations hautes par match · sem. 1–6', bars: [38, 45, 52, 49, 66, 84] },
+    { key: 'basketball', label: 'Basket-ball', all: 'Tout le basket', halo: '#EE7B30', count: 1, draw: basketball,
+      title: 'La valeur de l’espace, pas seulement des tirs', ex: "Où se créent les points ? Une lecture des zones de tir et de l'espacement sur le terrain.",
+      chart: 'Points par zone de tir', bars: [72, 40, 55, 30, 88, 61] },
+    { key: 'tennis', label: 'Tennis', all: 'Tout le tennis', halo: '#D6EC45', count: 1, draw: tennis,
+      title: 'Le deuxième service, réévalué', ex: 'Vitesse et efficacité du deuxième service : prendre plus de risques paie-t-il vraiment ?',
+      chart: 'Vitesse et efficacité du 2ᵉ service', bars: [60, 64, 58, 71, 77, 69] },
+    { key: 'athletisme', label: 'Athlétisme', all: "Toute l'athlétisme", halo: '#F2B630', count: 2, draw: medal,
+      title: 'Cadencer le dernier tour parfait', ex: 'Temps au tour et distribution des temps finaux : comment se joue le dernier 400 mètres.',
+      chart: 'Temps au tour (s)', bars: [70, 68, 66, 69, 62, 55] },
+  ];
+  SPORTS[3].all = "Tout l'athlétisme";
+  const n = SPORTS.length;
+
+  /* ---------- M03 : odomètre ---------- */
+  function odoBuild(el, len) { el.innerHTML = Array.from({ length: len }, () => `<span class="d"><span class="col">${Array.from({ length: 10 }, (_, k) => `<span>${k}</span>`).join('')}</span></span>`).join(''); }
+  function odoSet(el, str, reset) {
+    const cols = el.querySelectorAll('.col');
+    if (reset) { cols.forEach((c) => { c.style.transition = 'none'; c.style.transform = 'translateY(0)'; }); void el.offsetWidth; }
+    cols.forEach((c, i) => { c.style.transition = ''; c.style.transitionDelay = i * 40 + 'ms'; c.style.transform = `translateY(-${str[i] * 10}%)`; });
+    el.setAttribute('aria-label', String(Number(str)));
+  }
+  const idxEl = $('#idx'), cntEl = $('#cCount');
+  odoBuild(idxEl, 2); odoBuild(cntEl, 1);
+
+  /* ---------- Construction de la scène ---------- */
+  const hero = $('#hero'), objsL = $('#objs'), slot = $('#slot'), bslots = $('#bslots'), pitch = $('#pitch'), card = $('#card');
+  for (let k = 0; k < n - 1; k++) bslots.insertAdjacentHTML('beforeend', '<div class="bslot"><div class="ph"></div><span class="nm mono"></span></div>');
+  const bEls = [...bslots.children];
+  SPORTS.forEach((s) => pitch.insertAdjacentHTML('beforeend', `<svg viewBox="0 0 1000 640" preserveAspectRatio="none">${F[s.key].replace(/\/>/g, ' pathLength="1"/>')}</svg>`));
+  const objs = SPORTS.map((s, i) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'obj';
+    b.innerHTML = `<div class="par"><div class="drop"><div class="tilt"><svg viewBox="0 0 240 240" aria-hidden="true">${s.draw('c' + i)}</svg></div></div></div>`;
+    b.addEventListener('click', () => { if (swiped) return; i === front ? $('#articles').scrollIntoView({ behavior: reduce ? 'auto' : 'smooth' }) : goTo(i); });
+    objsL.appendChild(b);
+    return b;
+  });
+
+  let front = 0, bench = [];
+  function place() {
+    const hr = hero.getBoundingClientRect(), sr = slot.getBoundingClientRect(), S = sr.width;
+    bench = SPORTS.map((_, i) => i).filter((i) => i !== front);
+    objs.forEach((o, i) => {
+      o.style.width = o.style.height = S + 'px';
+      let cx, cy, k;
+      if (i === front) { cx = sr.left - hr.left + S / 2; cy = sr.top - hr.top + S / 2; k = 1; }
+      else {
+        const e = bEls[bench.indexOf(i)].querySelector('.ph').getBoundingClientRect();
+        cx = e.left - hr.left + e.width / 2; cy = e.top - hr.top + e.height / 2; k = e.width / S;
+      }
+      o.style.transform = `translate(${(cx - S / 2).toFixed(1)}px,${(cy - S / 2).toFixed(1)}px) scale(${k.toFixed(3)})`;
+      o.classList.toggle('front', i === front); o.classList.toggle('bench', i !== front);
+      o.setAttribute('aria-label', i === front ? `Voir les articles ${SPORTS[i].label}` : `Faire entrer ${SPORTS[i].label}`);
+    });
+    bench.forEach((i, k) => { bEls[k].querySelector('.nm').textContent = SPORTS[i].label; });
+    hero.style.setProperty('--hx', (sr.left - hr.left + S / 2) + 'px'); hero.style.setProperty('--hy', (sr.top - hr.top + S / 2) + 'px');
+  }
+
+  function show(i, first) {
+    const s = SPORTS[i];
+    hero.style.setProperty('--halo', s.halo);
+    [...pitch.children].forEach((p, k) => { p.classList.toggle('on', k === i); p.classList.toggle('redraw', k === i && !first); });
+    odoSet(idxEl, String(i + 1).padStart(2, '0'));
+    card.classList.remove('in');
+    setTimeout(() => {
+      $('#cSport').textContent = `${s.label} · à la une`;
+      $('#cTitle').textContent = s.title; $('#cEx').textContent = s.ex; $('#cChart').textContent = s.chart; $('#cAll').textContent = s.all;
+      $('#cWord').textContent = s.count > 1 ? 'articles' : 'article';
+      $('#cBars').innerHTML = s.bars.map((h, k) => `<i style="--h:${h}%;--i:${k}"></i>`).join('');
+      void card.offsetWidth; card.classList.add('in');
+      odoSet(cntEl, String(s.count), true);
+    }, first ? 900 : 380);
+  }
+  function goTo(i) { if (i === front) return; front = i; place(); show(i); }
+  const step = (d) => goTo((front + d + n) % n);
+
+  $('#prev').addEventListener('click', () => step(-1));
+  $('#next').addEventListener('click', () => step(1));
+  hero.addEventListener('keydown', (e) => { if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1); } if (e.key === 'ArrowRight') { e.preventDefault(); step(1); } });
+
+  // glisser (doigt ou souris) pour passer au sport suivant / précédent
+  let sx = null, swiped = false;
+  hero.addEventListener('pointerdown', (e) => { if (e.target.closest('a,.card,.round')) return; sx = e.clientX; swiped = false; });
+  addEventListener('pointerup', (e) => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 60) { swiped = true; step(dx < 0 ? 1 : -1); setTimeout(() => (swiped = false), 0); } });
+
+  // l'objet titulaire s'incline vers le pointeur
+  hero.addEventListener('pointermove', (e) => {
+    const t = objs[front].querySelector('.tilt'), r = hero.getBoundingClientRect();
+    t.style.setProperty('--ry', (((e.clientX - r.left) / r.width - .5) * 24).toFixed(1) + 'deg');
+    t.style.setProperty('--rx', (-((e.clientY - r.top) / r.height - .5) * 18).toFixed(1) + 'deg');
+  });
+  hero.addEventListener('pointerleave', () => { const t = objs[front].querySelector('.tilt'); t.style.setProperty('--rx', '0deg'); t.style.setProperty('--ry', '0deg'); });
+
+  /* ---------- Intro (6.2) ---------- */
+  objs.forEach((o, i) => o.style.setProperty('--dd', i === front ? '.6s' : `${.4 + bench.indexOf(i) * .08}s`));
+  place();
+  // visite suivante dans la session : intro raccourcie (le stockage peut être indisponible, ex. fichier ouvert en local)
+  try { if (sessionStorage.getItem('tl-intro')) hero.classList.add('fast'); sessionStorage.setItem('tl-intro', '1'); } catch (e) { /* pas de stockage : intro complète */ }
+  setTimeout(() => {
+    objs.forEach((o, i) => o.style.setProperty('--dd', i === front ? '.6s' : `${.4 + bench.indexOf(i) * .08}s`));
+    hero.classList.add('go'); show(0, true);
+    setTimeout(() => hero.classList.add('ready'), reduce ? 0 : 1000);
+  }, 30);
+  document.fonts.ready.then(place);
+  // la hauteur du hero change (polices, contenu de la fiche) : on repositionne les objets
+  new ResizeObserver(() => place()).observe(hero);
+
+  /* ---------- Défilement : parallaxe du titulaire, en-tête nuit → jour, section épinglée ---------- */
+  const top = $('#top'), pin = $('#recit'), screen = $('#screen'), stepsEl = [...document.querySelectorAll('.step')], prog = $('#prog');
+  let ticking = false, mobile = matchMedia('(max-width: 900px)');
+  function onScroll() {
+    ticking = false;
+    const h = hero.offsetHeight, y = scrollY;
+    hero.style.setProperty('--p', Math.min(1, Math.max(0, y / h)).toFixed(3));
+    top.classList.toggle('light', y > h - 64);
+    top.classList.toggle('scrolled', y > 10 && y <= h - 64);
+    if (!mobile.matches) {
+      const r = pin.getBoundingClientRect(), p = Math.min(1, Math.max(0, -r.top / (r.height - innerHeight)));
+      setStep(p < .34 ? 0 : p < .67 ? 1 : 2); prog.style.setProperty('--pp', p.toFixed(3));
+    }
+  }
+  let cur = -1;
+  function setStep(s) { if (s === cur) return; cur = s; screen.className = 'screen s' + s; stepsEl.forEach((el, k) => el.classList.toggle('on', k === s)); }
+  addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(onScroll); } }, { passive: true });
+  onScroll();
+  // mobile : l'écran se transforme tout seul quand il est visible
+  let auto = null;
+  new IntersectionObserver(([e]) => {
+    clearInterval(auto);
+    if (e.isIntersecting && mobile.matches && !reduce) { let s = 0; setStep(0); auto = setInterval(() => setStep(++s % 3), 2600); }
+    else if (mobile.matches) setStep(2);
+  }, { threshold: .4 }).observe(screen);
+
+  /* ---------- Bandeau ---------- */
+  const tk = $('#ticker'), tb = $('#tickBtn');
+  tb.addEventListener('click', () => { const p = tk.classList.toggle('paused'); tb.textContent = p ? 'Lecture' : 'Pause'; tb.setAttribute('aria-pressed', p); });
+  new IntersectionObserver(([e]) => tk.style.setProperty('animation-play-state', e.isIntersecting ? '' : 'paused')).observe(tk);
+
+  /* ---------- Cartes ---------- */
+  const A = [['football', '#1E7A4C', 'Le pressing haut change le jeu', 'Football · Tactique'], ['basketball', '#EE7B30', 'La valeur de l’espace, pas seulement des tirs', 'Basket-ball · Performance'], ['athletisme', '#F2B630', 'Cadencer le dernier tour parfait', 'Athlétisme · Performance']];
+  $('#cards').innerHTML = A.map(([k, c, t, m], i) => `<a class="acard reveal" style="--d:${i}" href="#"><div class="thumb" style="--c:${c}"><div class="hl"></div><svg viewBox="0 0 1000 640" preserveAspectRatio="xMidYMid slice" aria-hidden="true">${F[k]}</svg></div><span class="meta mono">${m}</span><div><h3>${t}</h3></div></a>`).join('');
+
+  /* ---------- Apparitions, chiffres, éditeur, pied de page ---------- */
+  document.querySelectorAll('.stat .odo').forEach((el) => odoBuild(el, el.dataset.v.length));
+  const ed = $('#editor');
+  const playEd = () => { ed.classList.remove('play', 'done'); void ed.offsetWidth; ed.classList.add('play'); setTimeout(() => ed.classList.add('done'), reduce ? 0 : 1900); };
+  $('#edReplay').addEventListener('click', playEd);
+  const io = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    const el = e.target; el.classList.add('seen');
+    const o = el.querySelector && el.querySelector('.odo[data-v]'); if (o) setTimeout(() => odoSet(o, o.dataset.v), 200);
+    if (el === ed) playEd();
+    io.unobserve(el);
+  }), { threshold: .3 });
+  document.querySelectorAll('.reveal, #word').forEach((el) => io.observe(el)); io.observe(ed);
+
+  /* ---------- Repères des codes ---------- */
+  const cb = $('#codesBtn');
+  cb.addEventListener('click', () => { const on = document.body.classList.toggle('codes'); cb.setAttribute('aria-pressed', on); cb.textContent = on ? 'Masquer les codes' : "Afficher les codes d'animation"; });
+})();
+</script>
+</body>
+</html>
