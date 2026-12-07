@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Touchline — planche d'identité et d'animations</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#0D0F12; --page-bg:#F3F1EA; --surface:#FBFAF6; --accent:#1F4BFF; --accent-on-dark:#5B7CFF; --signal:#C6F432;
+  --muted:#5A5E66; --muted-on-dark:#9AA0A8; --border:rgba(13,15,18,.14);
+  --font-display:'Big Shoulders Display',Impact,'Arial Narrow',sans-serif; --font-body:'Inter',system-ui,sans-serif; --font-data:'JetBrains Mono',ui-monospace,monospace;
+  --ease-out:cubic-bezier(.2,.7,.2,1); --ease-in-out:cubic-bezier(.65,0,.35,1); --ease-snap:cubic-bezier(.3,1.4,.5,1);
+}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--page-bg);color:var(--ink);font-family:var(--font-body);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.wrap{max-width:1320px;margin:0 auto;padding:0 24px}
+.mono{font-family:var(--font-data);font-size:12px;letter-spacing:.04em;text-transform:uppercase}
+.muted{color:var(--muted)}
+.disp{font-family:var(--font-display);font-weight:900;text-transform:uppercase;line-height:.88}
+header.top{background:var(--ink);color:var(--page-bg);padding:56px 0 48px}
+header.top h1{font-size:clamp(52px,8vw,120px)}
+header.top h1 span{color:var(--signal)}
+header.top p{max-width:640px;color:var(--muted-on-dark);margin-top:18px}
+nav.toc{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px}
+nav.toc a{color:var(--page-bg);text-decoration:none;border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:6px 14px;font-size:13px}
+nav.toc a:hover{background:var(--signal);color:var(--ink);border-color:var(--signal)}
+section{padding:80px 0;border-bottom:1px solid var(--border)}
+.sh{display:flex;justify-content:space-between;align-items:end;gap:20px;flex-wrap:wrap;margin-bottom:36px}
+.sh h2{font-size:clamp(40px,5vw,68px)}
+.sh p{max-width:460px;color:var(--muted)}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px}
+.grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px}
+@media (max-width:980px){.grid3,.grid4{grid-template-columns:1fr}}
+.tag{display:inline-block;font-family:var(--font-data);font-size:11px;padding:3px 9px;border-radius:999px;border:1px solid var(--ink)}
+.tag.rec{background:var(--signal);border-color:var(--ink)}
+
+/* ----- Palettes ----- */
+.pal{border:1.5px solid var(--ink);border-radius:4px;overflow:hidden;background:var(--surface);display:flex;flex-direction:column}
+.pal.rec{box-shadow:6px 6px 0 var(--ink)}
+.preview{height:220px;position:relative;overflow:hidden;padding:20px;display:flex;flex-direction:column;justify-content:space-between}
+.preview .ttl{font-size:38px}
+.preview .ball{position:absolute;right:22px;top:40px;width:96px;height:96px;border-radius:50%;border:4px solid currentColor}
+.preview .halo{position:absolute;right:-30px;top:-10px;width:220px;height:220px;border-radius:50%}
+.preview .line{position:absolute;left:0;right:0;bottom:64px;height:2px}
+.preview .pbtn{align-self:flex-start;font-size:13px;font-weight:600;padding:9px 14px;border-radius:4px;position:relative}
+.sw{display:grid;grid-template-columns:repeat(5,1fr)}
+.sw div{height:56px;position:relative}
+.sw span{position:absolute;left:6px;bottom:4px;font-family:var(--font-data);font-size:9.5px}
+.pal .body{padding:18px;display:flex;flex-direction:column;gap:8px;font-size:14px}
+.pal .body h3{font-family:var(--font-display);font-weight:700;font-size:28px;text-transform:uppercase;line-height:1}
+
+/* ----- Typo ----- */
+.type{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:20px}
+@media (max-width:980px){.type{grid-template-columns:1fr}}
+.spec{border-top:2px solid var(--ink);padding-top:16px;display:flex;flex-direction:column;gap:10px}
+.spec .big{font-family:var(--font-display);font-weight:900;font-size:96px;line-height:.85;text-transform:uppercase}
+.spec .body{font-size:17px;line-height:1.6;max-width:42ch}
+.spec .data{font-family:var(--font-data);font-size:28px;font-variant-numeric:tabular-nums}
+
+/* ----- Animations ----- */
+.tile{border:1.5px solid var(--ink);border-radius:4px;background:var(--surface);display:flex;flex-direction:column}
+.stage{height:220px;position:relative;overflow:hidden;border-bottom:1.5px solid var(--ink);display:flex;align-items:center;justify-content:center}
+.stage.dark{background:var(--ink);color:var(--page-bg)}
+.tile .info{padding:16px;display:flex;flex-direction:column;gap:8px;flex:1}
+.tile h3{font-family:var(--font-display);font-weight:700;font-size:26px;text-transform:uppercase;line-height:1;display:flex;gap:10px;align-items:baseline}
+.tile h3 .code{font-family:var(--font-data);font-size:12px;color:var(--accent);font-weight:500}
+.tile p{font-size:13.5px;color:var(--muted)}
+.tile .specl{font-family:var(--font-data);font-size:11px;color:var(--ink);background:var(--page-bg);padding:6px 8px;border-radius:3px}
+.replay{align-self:flex-start;margin-top:auto;border:1.5px solid var(--ink);background:var(--surface);border-radius:999px;height:34px;padding:0 14px;font-size:12px;font-weight:600;cursor:pointer}
+.replay:hover{background:var(--ink);color:var(--page-bg)}
+
+/* M01 tracé */
+.m01 svg{width:88%;height:80%}
+.m01 svg *{fill:none;stroke:var(--page-bg);stroke-width:2;stroke-dasharray:1;stroke-dashoffset:1}
+.m01.play svg *{animation:draw 1.4s var(--ease-out) forwards}
+.m01.play svg .c{animation-delay:0s}.m01.play svg .l{animation-delay:.15s}.m01.play svg .o{animation-delay:.3s}
+@keyframes draw{to{stroke-dashoffset:0}}
+/* M02 crampon */
+.cbtn{display:inline-flex;align-items:center;gap:10px;height:48px;padding:0 22px;border:1.5px solid var(--ink);border-radius:4px;background:var(--accent);color:#fff;font-weight:600;cursor:pointer;transition:transform .2s var(--ease-out),box-shadow .2s var(--ease-out)}
+.cbtn:hover{transform:translate(-3px,-3px);box-shadow:5px 5px 0 var(--ink)}
+.cbtn:active{transform:none;box-shadow:0 0 0 var(--ink);transition-duration:.08s}
+.cbtn .arr{transition:transform .25s var(--ease-out)}
+.cbtn:hover .arr{transform:translateX(4px)}
+/* M03 tableau de score */
+.odo{display:flex;gap:4px;font-family:var(--font-display);font-weight:900;font-size:110px;line-height:1}
+.odo .d{height:1em;overflow:hidden;background:#1a1d22;border-radius:4px;padding:0 6px;position:relative}
+.odo .d::after{content:"";position:absolute;left:0;right:0;top:50%;height:1px;background:rgba(0,0,0,.6)}
+.odo .col{display:flex;flex-direction:column;transition:transform .7s var(--ease-out)}
+.odo .col span{height:1em;text-align:center;color:var(--signal)}
+.odo-l{position:absolute;bottom:16px;left:0;right:0;text-align:center;color:var(--muted-on-dark)}
+/* M04 masque */
+.m04 .ttl{font-size:52px;text-align:left}
+.m04 .ln{display:block;overflow:hidden}
+.m04 .ln span{display:block;transform:translateY(105%)}
+.m04.play .ln span{animation:up .9s var(--ease-out) forwards}
+.m04.play .ln:nth-child(2) span{animation-delay:.08s}.m04.play .ln:nth-child(3) span{animation-delay:.16s}
+.m04 .hl{color:var(--accent)}
+@keyframes up{to{transform:none}}
+/* M05 relais */
+.frame{width:78%;height:76%;border:1.5px solid var(--ink);border-radius:4px;position:relative;overflow:hidden;background:var(--surface)}
+.frame .pg{position:absolute;inset:0;padding:14px;display:flex;flex-direction:column;gap:8px}
+.frame .pg.b{opacity:0;background:var(--page-bg)}
+.frame .bar{height:9px;border-radius:2px;background:var(--border)}
+.frame .bar.t{height:22px;width:60%;background:var(--ink)}
+.frame .band{position:absolute;inset:0;background:var(--accent);transform:translateX(-101%)}
+.m05.play .band{animation:wipe .9s var(--ease-in-out) forwards}
+.m05.play .pg.b{animation:showb .01s linear .45s forwards}
+@keyframes wipe{50%{transform:none}100%{transform:translateX(101%)}}
+@keyframes showb{to{opacity:1}}
+/* M06 entrée en jeu */
+.m06 .touch{position:absolute;left:8%;right:8%;bottom:44px;height:2px;background:var(--page-bg);opacity:.85}
+.m06 .o{position:absolute;width:110px;height:110px;margin-left:-55px;border-radius:50%;border:4px solid var(--ink);left:50%;top:50%;margin-top:-80px;transition:all .7s cubic-bezier(.3,1.25,.5,1);box-shadow:8px 9px 0 var(--accent-on-dark)}
+.m06 .o.bench{width:34px;height:34px;margin-left:-17px;margin-top:0;top:calc(100% - 78px);filter:grayscale(1) blur(1px);opacity:.6;box-shadow:none;border-width:2px}
+.m06 .o:nth-child(2){background:#EE7B30}.m06 .o:nth-child(3){background:#D6EC45}.m06 .o:nth-child(4){background:#F2B630}.m06 .o:nth-child(5){background:#F5F5F0}
+/* M07 halo */
+.m07 .h{position:absolute;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,var(--hc,#1E7A4C) 0%,transparent 65%);opacity:.45;transition:background .7s}
+.m07 .ob{position:relative;width:96px;height:96px;border-radius:50%;border:4px solid var(--ink);background:var(--hc2,#F5F5F0);transition:background .7s;box-shadow:8px 9px 0 var(--accent-on-dark)}
+.m07 .lbl{position:absolute;bottom:14px;color:var(--signal)}
+/* M08 étoiles */
+.stars{display:flex;gap:6px}
+.stars button{border:0;background:none;padding:2px;cursor:pointer;color:var(--accent)}
+.stars svg{width:36px;height:36px;display:block;transition:transform .25s var(--ease-snap)}
+.stars button.on svg path{fill:currentColor}
+.stars button.pop svg{transform:scale(1.3)}
+/* M09 éditeur qui se compose */
+.ed{width:80%;height:80%;border:1.5px solid var(--page-bg);border-radius:4px;padding:12px;display:flex;flex-direction:column;gap:8px;position:relative}
+.ed .blk{border:1px dashed rgba(255,255,255,.35);border-radius:3px;padding:6px 8px;opacity:0;transform:translateY(12px)}
+.ed .blk.t{font-family:var(--font-display);font-weight:900;font-size:20px;text-transform:uppercase}
+.ed .blk.c{display:flex;align-items:flex-end;gap:4px;height:46px}
+.ed .blk.c i{flex:1;background:var(--accent-on-dark);height:var(--h);transform:scaleY(0);transform-origin:bottom}
+.ed .pub{position:absolute;right:12px;bottom:10px;background:var(--signal);color:var(--ink);font-size:11px;font-weight:700;padding:5px 10px;border-radius:3px;opacity:0}
+.m09.play .blk{animation:rise .5s var(--ease-out) forwards}
+.m09.play .blk:nth-child(2){animation-delay:.35s}.m09.play .blk:nth-child(3){animation-delay:.7s}
+.m09.play .blk.c i{animation:grow .6s var(--ease-out) forwards;animation-delay:calc(1s + var(--i)*60ms)}
+.m09.play .pub{animation:rise .4s var(--ease-snap) 1.6s forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+@keyframes grow{to{transform:scaleY(1)}}
+
+/* ----- Dispositions ----- */
+.lay{display:flex;flex-direction:column;gap:12px}
+.wf{aspect-ratio:16/10;border:1.5px solid var(--ink);border-radius:4px;position:relative;overflow:hidden;background:var(--surface)}
+.wf.dark{background:var(--ink)}
+.wf .b{position:absolute;background:var(--border)}
+.wf.dark .b{background:rgba(255,255,255,.18)}
+.wf .t{position:absolute;font-family:var(--font-display);font-weight:900;text-transform:uppercase;line-height:.85}
+.wf .ci{position:absolute;border-radius:50%;border:2px solid var(--ink)}
+.wf.dark .ci{border-color:var(--page-bg)}
+.lay h3{font-family:var(--font-display);font-weight:700;font-size:26px;text-transform:uppercase;line-height:1}
+.lay p{font-size:13.5px;color:var(--muted)}
+.lay.rec .wf{box-shadow:6px 6px 0 var(--ink)}
+
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="mono" style="color:var(--signal)">Touchline · planche d'identité</p>
+    <h1 class="disp">La ligne<br>de <span>touche.</span></h1>
+    <p>Palettes, typographies, animations jouables et dispositions de l'accueil. Chaque animation porte le code utilisé dans <code style="color:var(--page-bg)">direction-artistique.md</code> : la maquette montre l'état final, la spec décrit le mouvement.</p>
+    <nav class="toc" aria-label="Sommaire"><a href="#palettes">Palettes</a><a href="#typo">Typographie</a><a href="#anims">Animations</a><a href="#dispo">Dispositions</a></nav>
+  </div>
+</header>
+
+<main>
+<section id="palettes">
+  <div class="wrap">
+    <div class="sh"><h2 class="disp">Palettes</h2><p>Trois pistes. La B garde la lisibilité de la A pour les contenus, mais ouvre l'accueil de nuit, sous les projecteurs.</p></div>
+    <div class="grid3">
+      <article class="pal">
+        <div class="preview" style="background:#F3F1EA;color:#0D0F12">
+          <div class="ball" style="background:#fff;box-shadow:8px 9px 0 #1F4BFF"></div>
+          <p class="disp ttl">Le sport<br>raconté</p>
+          <div class="line" style="background:rgba(13,15,18,.15)"></div>
+          <span class="pbtn" style="background:#1F4BFF;color:#fff">Lire les articles →</span>
+        </div>
+        <div class="sw"><div style="background:#0D0F12;color:#fff"><span>0D0F12</span></div><div style="background:#F3F1EA;border-left:1px solid var(--border)"><span>F3F1EA</span></div><div style="background:#FBFAF6;border-left:1px solid var(--border)"><span>FBFAF6</span></div><div style="background:#1F4BFF;color:#fff"><span>1F4BFF</span></div><div style="background:#5A5E66;color:#fff"><span>5A5E66</span></div></div>
+        <div class="body"><span class="tag">A</span><h3>Craie &amp; bleu</h3><p class="muted">Journal sportif, affiche. Très lisible, simple à thémer, mais peu d'effet « waouh » au premier écran.</p></div>
+      </article>
+      <article class="pal rec">
+        <div class="preview" style="background:#0D0F12;color:#F3F1EA">
+          <div class="halo" style="background:radial-gradient(circle,rgba(30,122,76,.55),transparent 65%)"></div>
+          <div class="ball" style="background:#F5F5F0;color:#0D0F12;box-shadow:8px 9px 0 #5B7CFF"></div>
+          <p class="disp ttl">Le sport<br><span style="color:#C6F432">raconté</span></p>
+          <div class="line" style="background:#F3F1EA;opacity:.8"></div>
+          <span class="pbtn" style="background:#C6F432;color:#0D0F12">Lire les articles →</span>
+        </div>
+        <div class="sw"><div style="background:#0D0F12;color:#fff"><span>0D0F12</span></div><div style="background:#F3F1EA"><span>F3F1EA</span></div><div style="background:#1F4BFF;color:#fff"><span>1F4BFF</span></div><div style="background:#5B7CFF;color:#0D0F12"><span>5B7CFF</span></div><div style="background:#C6F432"><span>C6F432</span></div></div>
+        <div class="body"><span class="tag rec">B · recommandée</span><h3>Projecteurs</h3><p class="muted">Accueil de nuit, contenus en plein jour. Le citron n'apparaît que sur fond sombre (15:1) ; sur clair, l'accent reste le bleu (5,3:1).</p></div>
+      </article>
+      <article class="pal">
+        <div class="preview" style="background:#0F3B2C;color:#F1EFE6">
+          <div class="ball" style="background:#F1EFE6;color:#0D0F12;box-shadow:8px 9px 0 #FF5A1F"></div>
+          <p class="disp ttl">Le sport<br>raconté</p>
+          <div class="line" style="background:#F1EFE6;opacity:.6"></div>
+          <span class="pbtn" style="background:#FF5A1F;color:#0D0F12">Lire les articles →</span>
+        </div>
+        <div class="sw"><div style="background:#0F3B2C;color:#fff"><span>0F3B2C</span></div><div style="background:#F1EFE6"><span>F1EFE6</span></div><div style="background:#FF5A1F"><span>FF5A1F</span></div><div style="background:#0D0F12;color:#fff"><span>0D0F12</span></div><div style="background:#C24A12;color:#fff"><span>C24A12</span></div></div>
+        <div class="body"><span class="tag">C</span><h3>Gazon &amp; craie</h3><p class="muted">Très « terrain », chaleureux. Mais trop football pour un CMS multisport, et l'orange échoue en texte sur craie (2,7:1).</p></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="typo">
+  <div class="wrap">
+    <div class="sh"><h2 class="disp">Typographie</h2><p>Trois voix : l'affiche (tension), le texte (clarté), la donnée (précision).</p></div>
+    <div class="type">
+      <div class="spec"><span class="mono muted">Titres · Big Shoulders Display 900</span><div class="big">Pressing<br>haut</div></div>
+      <div class="spec"><span class="mono muted">Texte · Inter 400 / 600</span><p class="body">Les auteurs composent leurs articles bloc par bloc et choisissent leurs visualisations parmi les jeux de données du site. <strong>65 caractères par ligne maximum.</strong></p></div>
+      <div class="spec"><span class="mono muted">Données · JetBrains Mono 500</span><div class="data">PPDA 8,42</div><div class="data" style="font-size:18px">SEM. 1 — 6 · N = 128</div></div>
+    </div>
+  </div>
+</section>
+
+<section id="anims">
+  <div class="wrap">
+    <div class="sh"><h2 class="disp">Animations</h2><p>Les signatures du site. Elles se jouent à l'affichage ; « Rejouer » pour les revoir. Survolez et cliquez celles qui sont interactives.</p></div>
+    <div class="grid3">
+      <article class="tile">
+        <div class="stage dark m01" data-anim>
+          <svg viewBox="0 0 400 240" aria-hidden="true"><rect class="o" x="10" y="10" width="380" height="220" pathLength="1"/><line class="l" x1="200" y1="10" x2="200" y2="230" pathLength="1"/><circle class="c" cx="200" cy="120" r="34" pathLength="1"/><rect class="o" x="10" y="60" width="60" height="120" pathLength="1"/><rect class="o" x="330" y="60" width="60" height="120" pathLength="1"/></svg>
+        </div>
+        <div class="info"><h3><span class="code">M01</span>Le tracé</h3><p>Les lignes se dessinent depuis le rond central. Terrains, soulignements, séparateurs, courbes de graphiques.</p><span class="specl">stroke-dashoffset 1→0 · 1 400 ms · ease-out</span><button class="replay">Rejouer</button></div>
+      </article>
+      <article class="tile">
+        <div class="stage m02"><button class="cbtn">Écrire un article <span class="arr" aria-hidden="true">→</span></button></div>
+        <div class="info"><h3><span class="code">M02</span>Le crampon</h3><p>Survol : l'élément monte en diagonale, l'ombre dure claque. Appui : il s'enfonce. Boutons, cartes, fiche du hero.</p><span class="specl">translate(-3px,-3px) + ombre 5px · 200 ms · appui 80 ms</span><span class="mono muted" style="margin-top:auto">Survolez et cliquez le bouton</span></div>
+      </article>
+      <article class="tile">
+        <div class="stage dark m03" data-anim><div class="odo" id="odo"></div><span class="odo-l mono">articles publiés</span></div>
+        <div class="info"><h3><span class="code">M03</span>Le tableau de score</h3><p>Chaque chiffre défile comme un afficheur à rouleaux. Compteurs, notes moyennes, chiffres clés.</p><span class="specl">translateY par chiffre · 700 ms · décalage 40 ms</span><button class="replay">Rejouer</button></div>
+      </article>
+      <article class="tile">
+        <div class="stage m04" data-anim><p class="disp ttl"><span class="ln"><span>Le sport</span></span><span class="ln"><span>raconté par</span></span><span class="ln"><span class="hl">les données.</span></span></p></div>
+        <div class="info"><h3><span class="code">M04</span>Le masque</h3><p>Les titres d'affiche montent ligne par ligne depuis un masque. Jamais sur du texte courant.</p><span class="specl">translateY 105%→0 · 900 ms · décalage 80 ms</span><button class="replay">Rejouer</button></div>
+      </article>
+      <article class="tile">
+        <div class="stage m05" data-anim><div class="frame"><div class="pg a"><div class="bar t"></div><div class="bar" style="width:90%"></div><div class="bar" style="width:70%"></div><span class="mono muted" style="margin-top:auto">Accueil</span></div><div class="pg b"><div class="bar t" style="background:var(--accent);width:45%"></div><div class="bar"></div><div class="bar" style="width:80%"></div><div class="bar" style="width:85%"></div><span class="mono muted" style="margin-top:auto">Articles</span></div><div class="band"></div></div></div>
+        <div class="info"><h3><span class="code">M05</span>Le relais</h3><p>Transition entre pages : une bande bleue balaie l'écran, la page suivante apparaît derrière. API View Transitions.</p><span class="specl">wipe 900 ms · ease-in-out · bascule à 450 ms</span><button class="replay">Rejouer</button></div>
+      </article>
+      <article class="tile">
+        <div class="stage dark m06" id="m06"><div class="touch"></div><div class="o"></div><div class="o bench"></div><div class="o bench"></div><div class="o bench"></div></div>
+        <div class="info"><h3><span class="code">M06</span>L'entrée en jeu</h3><p>Un remplaçant quitte le banc (petit, gris, flou) et prend le centre ; le titulaire va s'asseoir. Cœur du hero.</p><span class="specl">ressort · 700 ms · objets 3D en vrai (three.js)</span><button class="replay" id="m06b">Faire entrer le suivant</button></div>
+      </article>
+      <article class="tile">
+        <div class="stage dark m07" id="m07"><div class="h"></div><div class="ob"></div><span class="lbl mono">Football</span></div>
+        <div class="info"><h3><span class="code">M07</span>Le halo</h3><p>La couleur du sport au premier plan infuse la scène. Seule « lumière » du site : effet projecteur, sans poids.</p><span class="specl">dégradé radial 18–45 % · transition couleur 700 ms</span><button class="replay" id="m07b">Sport suivant</button></div>
+      </article>
+      <article class="tile">
+        <div class="stage m08"><div class="stars" id="stars" role="radiogroup" aria-label="Noter ce bloc"></div></div>
+        <div class="info"><h3><span class="code">M08</span>La note</h3><p>Les étoiles se remplissent jusqu'au pointeur ; à la validation, petit rebond. Notation bloc par bloc des abonnés.</p><span class="specl">remplissage 150 ms · rebond 250 ms ease-snap</span><span class="mono muted" style="margin-top:auto">Survolez et cliquez</span></div>
+      </article>
+      <article class="tile">
+        <div class="stage dark m09" data-anim><div class="ed"><div class="blk t">Le pressing haut</div><div class="blk"><div style="height:6px;background:rgba(255,255,255,.3);width:90%;margin-bottom:5px"></div><div style="height:6px;background:rgba(255,255,255,.3);width:70%"></div></div><div class="blk c"><i style="--h:40%;--i:0"></i><i style="--h:55%;--i:1"></i><i style="--h:48%;--i:2"></i><i style="--h:75%;--i:3"></i><i style="--h:92%;--i:4"></i></div><span class="pub">Publié ✓</span></div></div>
+        <div class="info"><h3><span class="code">M09</span>L'éditeur qui se compose</h3><p>Dans l'appel aux auteurs : un article se construit tout seul (titre, texte, graphique, publié). Donne envie d'écrire.</p><span class="specl">blocs décalés 350 ms · barres +60 ms · total 2 s</span><button class="replay">Rejouer</button></div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="dispo" style="border-bottom:0">
+  <div class="wrap">
+    <div class="sh"><h2 class="disp">Dispositions du hero</h2><p>Quatre façons de mettre en scène ton idée « un objet devant, les autres derrière ». La B pousse le concept de la ligne de touche jusqu'au bout.</p></div>
+    <div class="grid4">
+      <div class="lay">
+        <div class="wf">
+          <div class="t" style="left:6%;top:12%;font-size:28px">Le sport<br>raconté</div>
+          <div class="b" style="left:6%;top:52%;width:34%;height:34%;border:1.5px solid var(--ink);background:var(--surface)"></div>
+          <div class="ci" style="left:58%;top:22%;width:26%;aspect-ratio:1;background:#fff"></div>
+          <div class="ci" style="left:47%;top:28%;width:9%;aspect-ratio:1;opacity:.5"></div>
+          <div class="ci" style="left:86%;top:28%;width:9%;aspect-ratio:1;opacity:.5"></div>
+        </div>
+        <span class="tag" style="align-self:flex-start">A · maquette actuelle</span><h3>L'anneau</h3><p>Titre et fiche à gauche, objets en anneau à droite. Clair, mais le premier écran reste « sage ».</p>
+      </div>
+      <div class="lay rec">
+        <div class="wf dark">
+          <div style="position:absolute;left:30%;top:6%;width:44%;aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,rgba(30,122,76,.6),transparent 65%)"></div>
+          <div class="t" style="left:4%;top:16%;font-size:46px;color:#F3F1EA;opacity:.95">Le sport</div>
+          <div class="ci" style="left:38%;top:14%;width:28%;aspect-ratio:1;background:#F5F5F0;box-shadow:6px 6px 0 #5B7CFF"></div>
+          <div class="t" style="left:46%;top:44%;font-size:46px;color:#C6F432">raconté</div>
+          <div style="position:absolute;left:4%;right:4%;bottom:16%;height:2px;background:#F3F1EA;opacity:.8"></div>
+          <div class="ci" style="left:60%;bottom:17%;width:5%;aspect-ratio:1;background:#EE7B30;opacity:.6"></div>
+          <div class="ci" style="left:68%;bottom:17%;width:5%;aspect-ratio:1;background:#D6EC45;opacity:.6"></div>
+          <div class="ci" style="left:76%;bottom:17%;width:5%;aspect-ratio:1;background:#F2B630;opacity:.6"></div>
+          <div class="b" style="left:4%;bottom:3%;width:36%;height:10%"></div>
+        </div>
+        <span class="tag rec" style="align-self:flex-start">B · recommandée</span><h3>Le banc de touche</h3><p>Nuit, un titulaire géant au centre traversé par le titre, les remplaçants alignés sur la ligne de touche en bas. Concept et identité ne font qu'un.</p>
+      </div>
+      <div class="lay">
+        <div class="wf">
+          <div class="b" style="left:0;top:0;width:50%;height:100%;background:var(--ink)"></div>
+          <div class="ci" style="left:13%;top:24%;width:24%;aspect-ratio:1;border-color:#F3F1EA;background:#F5F5F0"></div>
+          <div class="t" style="left:55%;top:10%;font-size:24px">À la une</div>
+          <div class="b" style="left:55%;top:30%;width:39%;height:14%"></div>
+          <div class="b" style="left:55%;top:50%;width:39%;height:14%"></div>
+          <div class="b" style="left:55%;top:70%;width:39%;height:14%"></div>
+        </div>
+        <span class="tag" style="align-self:flex-start">C</span><h3>Le split éditorial</h3><p>Moitié scène 3D, moitié liste d'articles façon journal. Très efficace pour lire vite, moins immersif.</p>
+      </div>
+      <div class="lay">
+        <div class="wf">
+          <div class="t" style="left:3%;top:18%;font-size:74px;color:transparent;-webkit-text-stroke:1.5px var(--ink)">Football</div>
+          <div class="ci" style="left:36%;top:18%;width:28%;aspect-ratio:1;background:#fff;box-shadow:6px 6px 0 var(--accent)"></div>
+          <div class="b" style="left:3%;bottom:6%;width:60%;height:6%"></div>
+          <div class="b" style="right:3%;bottom:6%;width:16%;height:6%;background:var(--accent)"></div>
+        </div>
+        <span class="tag" style="align-self:flex-start">D</span><h3>L'affiche typographique</h3><p>Le nom du sport en très grand occupe l'écran, l'objet devant. Fort visuellement, mais long à lire sur mobile.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<script>
+(() => {
+  // Lecture automatique à l'affichage + bouton Rejouer
+  const play = (el) => { el.classList.remove('play'); void el.offsetWidth; el.classList.add('play'); if (el.classList.contains('m03')) odo(); };
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { play(e.target); io.unobserve(e.target); } }), { threshold: .5 });
+  document.querySelectorAll('[data-anim]').forEach((el) => io.observe(el));
+  document.querySelectorAll('.replay:not([id])').forEach((b) => b.addEventListener('click', () => play(b.closest('.tile').querySelector('[data-anim]'))));
+
+  // M03 : afficheur à rouleaux
+  const od = document.getElementById('odo');
+  const VAL = '128';
+  od.innerHTML = [...VAL].map(() => `<span class="d"><span class="col">${Array.from({ length: 10 }, (_, k) => `<span>${k}</span>`).join('')}</span></span>`).join('');
+  function odo() {
+    const cols = od.querySelectorAll('.col');
+    cols.forEach((c) => { c.style.transition = 'none'; c.style.transform = 'translateY(0)'; });
+    void od.offsetWidth;
+    cols.forEach((c, i) => { c.style.transition = ''; c.style.transitionDelay = i * 40 + 'ms'; c.style.transform = `translateY(-${VAL[i] * 10}%)`; });
+  }
+
+  // M06 : entrée en jeu (cycle)
+  const objs = [...document.querySelectorAll('#m06 .o')];
+  let front = 0;
+  function placeBench() {
+    let k = 0;
+    objs.forEach((o, i) => {
+      if (i === front) { o.classList.remove('bench'); o.style.left = '50%'; }
+      else { o.classList.add('bench'); o.style.left = (58 + k * 11) + '%'; k++; }
+    });
+  }
+  placeBench();
+  document.getElementById('m06b').addEventListener('click', () => { front = (front + 1) % objs.length; placeBench(); });
+
+  // M07 : halo
+  const H = [['Football', '#1E7A4C', '#F5F5F0'], ['Basket-ball', '#EE7B30', '#EE7B30'], ['Tennis', '#D6EC45', '#D6EC45'], ['Athlétisme', '#F2B630', '#F2B630']];
+  let hi = 0; const m7 = document.getElementById('m07');
+  const setH = () => { m7.style.setProperty('--hc', H[hi][1]); m7.style.setProperty('--hc2', H[hi][2]); m7.querySelector('.lbl').textContent = H[hi][0]; };
+  setH();
+  document.getElementById('m07b').addEventListener('click', () => { hi = (hi + 1) % H.length; setH(); });
+
+  // M08 : étoiles
+  const st = document.getElementById('stars'); let note = 3;
+  const path = 'M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z';
+  st.innerHTML = Array.from({ length: 5 }, (_, i) => `<button role="radio" aria-label="${i + 1} étoile${i ? 's' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/></svg></button>`).join('');
+  const bs = [...st.children];
+  const paint = (n) => bs.forEach((b, i) => b.classList.toggle('on', i < n));
+  bs.forEach((b, i) => {
+    b.addEventListener('mouseenter', () => paint(i + 1));
+    b.addEventListener('click', () => { note = i + 1; bs.forEach((x, k) => x.setAttribute('aria-checked', k === i)); bs.slice(0, note).forEach((x, k) => setTimeout(() => { x.classList.add('pop'); setTimeout(() => x.classList.remove('pop'), 250); }, k * 50)); });
+  });
+  st.addEventListener('mouseleave', () => paint(note));
+  paint(note);
+})();
+</script>
+</body>
+</html>
