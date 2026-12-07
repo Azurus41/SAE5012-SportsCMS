@@ -43,6 +43,17 @@ Les comptes de test de [`docs/comptes-de-test.md`](docs/comptes-de-test.md) (un 
 avec les mêmes mots de passe. Chacun peut aussi **créer un compte** abonné (page Connexion) ;
 l'administrateur attribue ensuite les rôles depuis la page Auteurs.
 
+### Front sur Vercel (déploiement depuis GitHub)
+
+Le front est aussi déployé par **Vercel** à chaque push (production sur `main`, préversion sur chaque pull request),
+ce qui permet à tous les membres du dépôt de gérer la mise en ligne depuis GitHub.
+
+- Projet Vercel importé depuis ce dépôt avec **Root Directory = `frontend`** ; tout le reste est dans
+  [`frontend/vercel.json`](frontend/vercel.json) (build `VITE_BASE=/ VITE_API_URL=/touchline`).
+- Le back Symfony et la base restent sur alwaysdata : Vercel relaie `/touchline/*` (API, `uploads/`, proxy open data)
+  vers `https://deepdraft.fr/touchline/*`. Toute modification du back se déploie donc toujours avec `deploy-server.sh`.
+- Ajouter un collègue : l'inviter comme collaborateur du dépôt GitHub (et, pour accéder au tableau de bord, dans l'équipe Vercel).
+
 ### Où sont les fichiers sur alwaysdata
 
 | Dossier (accessible en SFTP/FTP, ex. FileZilla) | Contenu |
