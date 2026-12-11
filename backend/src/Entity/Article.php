@@ -93,4 +93,9 @@ class Article
 
         return null;
     }
+
+    public function __toString(): string
+    {
+        return $this->title;
+    }
 }

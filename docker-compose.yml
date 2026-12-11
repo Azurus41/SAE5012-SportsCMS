@@ -1,7 +1,7 @@
 # Touchline — environnement Docker (SAÉ 501.2, partie R508).
 #   docker compose up -d --build                 -> front (nginx) + MySQL + phpMyAdmin
 #   docker compose --profile back up -d --build  -> + PHP-FPM pour le back Symfony (dossier backend/)
-#   Tables et comptes de test : docker compose exec php sh -c "composer install && php bin/console doctrine:migrations:migrate -n && php bin/console app:seed"
+#   Tables et comptes de test : docker compose exec php sh -c "composer install && php bin/console doctrine:migrations:migrate -n && php bin/console app:seed && php bin/console assets:install public"
 # Copier .env.example en .env avant le premier lancement.
 
 services:

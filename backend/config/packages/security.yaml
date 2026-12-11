@@ -33,6 +33,13 @@ security:
                 password_path: password
                 success_handler: App\Security\LoginSuccessHandler
                 failure_handler: App\Security\LoginFailureHandler
+            # Connexion du back-office Symfony (/admin) par formulaire, sur la même session que l'API.
+            form_login:
+                login_path: admin_login
+                check_path: admin_login
+                default_target_path: admin
+                enable_csrf: true
+            entry_point: form_login
             logout:
                 path: api_logout
             # 5 essais par minute (par e-mail + adresse IP) contre les attaques par force brute.
@@ -40,7 +47,9 @@ security:
                 max_attempts: 5
                 interval: '1 minute'
 
-    # Les droits par rôle sont vérifiés dans les contrôleurs par App\Security\Permissions
-    # (même tableau que frontend/src/auth/permissions.js).
-    access_control: []
+    # Les droits par rôle de l'API sont vérifiés dans les contrôleurs par App\Security\Permissions
+    # (même tableau que frontend/src/auth/permissions.js). Le back-office est réservé aux administrateurs.
+    access_control:
+        - { path: ^/admin/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/admin, roles: ROLE_ADMIN }
 

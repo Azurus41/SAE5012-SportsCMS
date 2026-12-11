@@ -139,4 +139,9 @@ class User implements UserInterface, LegacyPasswordAuthenticatedUserInterface
     public function eraseCredentials(): void
     {
     }
+
+    public function __toString(): string
+    {
+        return $this->name;
+    }
 }

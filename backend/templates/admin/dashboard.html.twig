@@ -1,0 +1,20 @@
+{% extends '@EasyAdmin/page/content.html.twig' %}
+
+{% block page_title 'Tableau de bord' %}
+
+{% block main %}
+    <div class="row">
+        {% for stat in stats %}
+            <div class="col-sm-6 col-xl-3 mb-3">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <p class="text-muted mb-1">{{ stat.label }}</p>
+                        <p class="fs-2 fw-bold mb-0">{{ stat.value }}</p>
+                        <p class="text-muted small mb-0">{{ stat.detail }}</p>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+    <p class="text-muted">Les articles se rédigent dans l'éditeur du site ; ce back-office sert à administrer les comptes et à modérer les contenus.</p>
+{% endblock %}

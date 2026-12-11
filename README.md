@@ -86,6 +86,10 @@ API REST Symfony 7.4 + Doctrine ORM (contrat : [`docs/api.md`](docs/api.md)) :
   signalements, thèmes ; structure créée par la migration `migrations/Version20261123140000.php` ;
 - `src/Security/Permissions.php` : mêmes droits par rôle que `frontend/src/auth/permissions.js` ;
 - connexion par `json_login` (session par cookie, 5 essais par minute), inscription limitée à 5 comptes par heure et par IP ;
+- `src/Controller/Admin/` : **back-office** EasyAdmin sur `/admin`, réservé aux administrateurs (connexion par
+  formulaire, même session que l'API) : utilisateurs (rôle, bannissement), articles (statut, sport, sujet ;
+  « Supprimé » = suppression logique), jeux de données, médias, thèmes, signalements, commentaires et notes.
+  Le contenu des articles et le typage des variables restent dans le site React ;
 - `php bin/console app:seed` : comptes de test et articles de démonstration (`fixtures/seed.json`,
   produit par `node scripts/export-seed.mjs` à partir des données du front) ; ne fait rien si des comptes existent.
 
@@ -94,7 +98,9 @@ cd backend
 composer install
 DATABASE_URL="sqlite:///%kernel.project_dir%/var/dev.db" php bin/console doctrine:migrations:migrate -n
 DATABASE_URL="sqlite:///%kernel.project_dir%/var/dev.db" php bin/console app:seed
+php bin/console assets:install public                 # CSS/JS du back-office
 DATABASE_URL="sqlite:///%kernel.project_dir%/var/dev.db" php -S 127.0.0.1:8000 -t public
+# back-office : http://127.0.0.1:8000/admin (compte administrateur de docs/comptes-de-test.md)
 # front branché sur ce back : cd frontend && VITE_API_URL=http://127.0.0.1:8000 npm run dev
 ```
 
@@ -102,7 +108,7 @@ DATABASE_URL="sqlite:///%kernel.project_dir%/var/dev.db" php -S 127.0.0.1:8000 -
 
 ```bash
 cp .env.example .env
-docker compose up -d --build                  # front sur :8080, phpMyAdmin sur :8081
+docker compose up -d --build                  # front sur :8080 (back-office sur :8080/admin), phpMyAdmin sur :8081
 docker compose --profile back up -d --build   # + PHP-FPM, quand le dossier backend/ (Symfony) existe
 ```
 
@@ -149,6 +155,5 @@ Publication à la main (sans GitHub Actions) : `docker login`, puis `docker comp
 
 ## Suite du projet
 
-1. Back-office (EasyAdmin) sur les entités de `backend/src/Entity/`.
-2. Proxy des API open data à clé (`/api/proxy/{id}`, prévu dans `docs/api.md`, pas encore codé).
-3. Réinitialisation de mot de passe par e-mail.
+1. Proxy des API open data à clé (`/api/proxy/{id}`, prévu dans `docs/api.md`, pas encore codé).
+2. Réinitialisation de mot de passe par e-mail.

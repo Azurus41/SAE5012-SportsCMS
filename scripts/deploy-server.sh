@@ -55,6 +55,7 @@ php bin/console cache:warmup
 php bin/console doctrine:migrations:migrate --no-interaction --allow-no-migration
 php bin/console doctrine:schema:validate --skip-sync || true
 php bin/console app:seed
+php bin/console assets:install public --no-interaction
 
 step "Front React ($BASE)"
 cd "$REPO_DIR/frontend"
@@ -65,8 +66,10 @@ VITE_BASE="$BASE" VITE_API_URL="${BASE%/}" npm run build
 step "Publication dans $WEB_DIR"
 mkdir -p "$WEB_DIR/uploads"
 # On ne remplace que les fichiers de Touchline : uploads/ (fichiers déposés) est conservé.
-rm -rf "$WEB_DIR/assets" "$WEB_DIR/datasets" "$WEB_DIR/index.html" "$WEB_DIR/.htaccess" "$WEB_DIR/favicon.svg" "$WEB_DIR/api.php"
+rm -rf "$WEB_DIR/assets" "$WEB_DIR/datasets" "$WEB_DIR/index.html" "$WEB_DIR/.htaccess" "$WEB_DIR/favicon.svg" "$WEB_DIR/api.php" "$WEB_DIR/bundles"
 cp -R dist/. "$WEB_DIR/"
+# CSS/JS du back-office (EasyAdmin).
+cp -R "$REPO_DIR/backend/public/bundles" "$WEB_DIR/bundles"
 cat > "$WEB_DIR/api.php" <<PHP
 <?php
 // Relais vers le contrôleur frontal Symfony, installé hors du dossier web (généré par scripts/deploy-server.sh).
@@ -96,6 +99,6 @@ HT
 fi
 
 step "Vérification"
-for path in "" "api/me" "api/articles"; do
+for path in "" "api/me" "api/articles" "admin/login"; do
   curl -s -o /dev/null -w "https://deepdraft.fr${BASE}${path} -> HTTP %{http_code}\n" "https://deepdraft.fr${BASE}${path}"
 done

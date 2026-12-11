@@ -2,6 +2,8 @@ framework:
     secret: '%env(APP_SECRET)%'
     http_method_override: false
     handle_all_throwables: true
+    # Jetons CSRF des formulaires du back-office (connexion, édition, suppression).
+    csrf_protection: true
     session:
         handler_id: session.handler.native_file
         save_path: '%kernel.project_dir%/var/sessions/%kernel.environment%'

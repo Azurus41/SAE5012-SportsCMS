@@ -61,4 +61,9 @@ class Block
         public string $uid,
     ) {
     }
+
+    public function __toString(): string
+    {
+        return $this->article->title.' — bloc '.$this->uid;
+    }
 }

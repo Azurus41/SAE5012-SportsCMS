@@ -65,4 +65,9 @@ class Dataset
         $this->createdAt = new \DateTimeImmutable();
         $this->variables = new ArrayCollection();
     }
+
+    public function __toString(): string
+    {
+        return $this->name;
+    }
 }

@@ -4,3 +4,5 @@
 /vendor/
 /var/
 /public/uploads/
+/public/bundles/
+/config/reference.php

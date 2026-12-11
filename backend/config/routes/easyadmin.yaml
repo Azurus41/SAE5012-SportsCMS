@@ -1,0 +1,4 @@
+# URL lisibles du back-office : /admin/article, /admin/user/{id}/edit…
+easyadmin:
+    resource: .
+    type: easyadmin.routes
