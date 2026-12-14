@@ -1,7 +1,7 @@
 # Fiche de l'oral Docker (R508) — à garder à côté du clavier
 
 **Règles de l'oral** : 10 minutes maximum, temps de parole égal entre Azur et Ewen, démonstration en direct
-sur une machine, diaporama d'appui remis à l'enseignant (11 diapos, la dernière contient les questions probables).
+sur une machine, diaporama d'appui [`08_support_oral_Docker.pptx`](08_support_oral_Docker.pptx) remis à l'enseignant (11 diapos, la dernière contient les questions probables).
 
 PC pas encore prêt ? Suivre d'abord [`00_installation_poste_oral.md`](00_installation_poste_oral.md).
 

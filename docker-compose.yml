@@ -34,6 +34,9 @@ services:
       UPLOAD_DIR: /var/www/uploads
       UPLOAD_URL: /uploads
       FOOTBALL_DATA_KEY: ${FOOTBALL_DATA_KEY:-}
+      API_SPORTS_KEY: ${API_SPORTS_KEY:-}
+      MAILER_DSN: ${MAILER_DSN:-null://null}
+      FRONT_URL: ${FRONT_URL:-http://localhost:8080}
     volumes:
       - ./backend:/var/www/backend
       - uploads:/var/www/uploads

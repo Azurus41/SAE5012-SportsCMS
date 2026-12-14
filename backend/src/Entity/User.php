@@ -41,6 +41,13 @@ class User implements UserInterface, LegacyPasswordAuthenticatedUserInterface
     #[ORM\Column(name: 'created_at', type: Types::DATETIME_IMMUTABLE)]
     private \DateTimeImmutable $createdAt;
 
+    // Réinitialisation du mot de passe : seule l'empreinte SHA-256 du jeton est stockée (le jeton part par e-mail).
+    #[ORM\Column(name: 'reset_token_hash', length: 64, nullable: true)]
+    private ?string $resetTokenHash = null;
+
+    #[ORM\Column(name: 'reset_expires_at', type: Types::DATETIME_IMMUTABLE, nullable: true)]
+    private ?\DateTimeImmutable $resetExpiresAt = null;
+
     public function __construct(string $id, string $email, string $name, string $role = 'subscriber')
     {
         $this->id = $id;
@@ -93,6 +100,24 @@ class User implements UserInterface, LegacyPasswordAuthenticatedUserInterface
     public function getCreatedAt(): \DateTimeImmutable
     {
         return $this->createdAt;
+    }
+
+    public function startPasswordReset(string $tokenHash, \DateTimeImmutable $expiresAt): void
+    {
+        $this->resetTokenHash = $tokenHash;
+        $this->resetExpiresAt = $expiresAt;
+    }
+
+    public function hasValidResetToken(string $tokenHash, \DateTimeImmutable $now): bool
+    {
+        return null !== $this->resetTokenHash && null !== $this->resetExpiresAt
+            && hash_equals($this->resetTokenHash, $tokenHash) && $this->resetExpiresAt > $now;
+    }
+
+    public function clearPasswordReset(): void
+    {
+        $this->resetTokenHash = null;
+        $this->resetExpiresAt = null;
     }
 
     public function getPassword(): string

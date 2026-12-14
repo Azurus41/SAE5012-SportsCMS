@@ -1,0 +1,9 @@
+Partie back (Flavien Deniau) — le livrable est le code du dossier backend/ du dépôt.
+
+Code du back Symfony : https://github.com/Azurus41/SAE5012-SportsCMS/tree/main/backend
+Contrat de l'API : https://github.com/Azurus41/SAE5012-SportsCMS/blob/main/docs/api.md
+Installation et tests : https://github.com/Azurus41/SAE5012-SportsCMS#back-symfony-backend
+Back-office EasyAdmin en ligne : https://deepdraft.fr/touchline/admin
+Tests automatisés : https://github.com/Azurus41/SAE5012-SportsCMS/actions/workflows/backend-tests.yml
+
+À faire sur CELENE : auto-évaluation « Mettez-vous une note (indicative) pour la partie back » et dépôt « Déposez votre projet ».

@@ -37,4 +37,4 @@ Conseils démo (PC lent) :
 - fermer navigateur, VS Code et autres logiciels gourmands ;
 - plan B : les sorties réelles sont dans `_sorties_tp1.txt` et `_sorties_tp2.txt`, ou utiliser un poste de la salle JJ306.
 
-Document d'appui : un diaporama (pptx) reprenant ce plan, une diapo par ligne du tableau, avec les captures de la partie A.
+Document d'appui : [`08_support_oral_Docker.pptx`](08_support_oral_Docker.pptx) (11 diapos, orateur et minutage en haut à droite de chaque diapo, questions probables en dernière diapo) — à remettre à l'enseignant.
