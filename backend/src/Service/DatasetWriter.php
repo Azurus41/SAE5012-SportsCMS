@@ -38,6 +38,18 @@ class DatasetWriter
         $ds->useProxy = 'api' === $ds->sourceType && true === ($in['proxy'] ?? false);
         $keyEnv = $in['apiKeyEnv'] ?? null;
         $ds->apiKeyEnv = \is_string($keyEnv) && preg_match('/^[A-Z][A-Z0-9_]{0,79}$/', $keyEnv) ? $keyEnv : null;
+        // Une source par proxy n'accepte qu'une clé connue, envoyée uniquement à l'hôte de son service.
+        if ($ds->useProxy) {
+            $provider = OpenDataProxy::PROVIDERS[$ds->apiKeyEnv ?? ''] ?? null;
+            if (null === $provider) {
+                Input::fail('Clé d’API inconnue : utilisez '.implode(', ', array_keys(OpenDataProxy::PROVIDERS)).'.');
+            }
+            if (!str_starts_with(mb_strtolower($url), 'https://'.$provider['host'].'/')) {
+                Input::fail('Avec la clé '.$ds->apiKeyEnv.', le lien doit commencer par https://'.$provider['host'].'/.');
+            }
+        } else {
+            $ds->apiKeyEnv = null;
+        }
         $ds->rowCount = Input::int($in, 'rows', 0);
         $ds->options = Input::extras($in, self::KNOWN);
 

@@ -9,7 +9,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Table(name: 'comment')]
 class Comment
 {
-    // Réponses en fil (style forum) : prévu par le modèle, pas encore utilisé par le front.
+    // Réponse en fil (style forum, un niveau) : POST /api/articles/{id}/comments avec parentId.
     #[ORM\ManyToOne]
     #[ORM\JoinColumn(name: 'parent_id', nullable: true, onDelete: 'CASCADE')]
     public ?Comment $parent = null;

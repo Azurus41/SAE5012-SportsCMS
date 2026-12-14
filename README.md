@@ -116,6 +116,16 @@ Préparer un PC Windows neuf pour l'oral Docker : [`non-code/livrables/JLAS/00_i
 
 Versions : nginx 1.30 (stable), Node 24 LTS (build du front), PHP 8.5-FPM, MySQL 8.4 LTS, phpMyAdmin 5.2.
 
+### Tests du back
+
+```bash
+cd backend
+vendor/bin/phpunit          # 32 tests : droits par rôle, session, commentaires, proxy, mot de passe oublié
+```
+
+Base SQLite jetable recréée à chaque lancement par les vraies migrations et `app:seed` (`tests/bootstrap.php`).
+Lancés par GitHub Actions à chaque push et pull request (`.github/workflows/backend-tests.yml`).
+
 ### Images sur Docker Hub
 
 Les images `touchline-web` et `touchline-php` sont construites et publiées par GitHub Actions
@@ -155,5 +165,11 @@ Publication à la main (sans GitHub Actions) : `docker login`, puis `docker comp
 
 ## Suite du projet
 
-1. Proxy des API open data à clé (`/api/proxy/{id}`, prévu dans `docs/api.md`, pas encore codé).
-2. Réinitialisation de mot de passe par e-mail.
+Faits côté back (décembre 2026) : proxy des API open data à clé (`/api/proxy/{id}`), mot de passe oublié par e-mail
+(`/api/password/forgot` et `/reset`), réponses en fil aux commentaires (`parentId`), tests PHPUnit lancés par GitHub Actions.
+
+Reste côté front : la page `/reinitialiser-mot-de-passe?token=…` et le lien « Mot de passe oublié ? » de la page Connexion,
+l'affichage des réponses aux commentaires.
+
+En production, renseigner dans `backend/.env.local` : `MAILER_DSN` (SMTP alwaysdata), `MAILER_FROM`,
+`FRONT_URL=https://deepdraft.fr/touchline` et les clés `FOOTBALL_DATA_KEY`… utiles.

@@ -30,6 +30,8 @@ Chaque auteur peut aussi régler l'**apparence de ses propres articles** (`theme
 | GET | `/me` | tous | Utilisateur connecté `{ id, name, role, banned, email }` ou `null` |
 | POST | `/login` | — | `{ email, password }` → utilisateur ; 401 si identifiants faux, 403 si compte banni |
 | POST | `/logout` | connecté | Ferme la session (204) |
+| POST | `/password/forgot` | — | `{ email }` → 204 dans tous les cas (on ne révèle pas si l'adresse existe) ; e-mail avec un lien `FRONT_URL/reinitialiser-mot-de-passe?token=…` valable 1 h ; 429 au-delà de 3 demandes/heure |
+| POST | `/password/reset` | — | `{ token, password }` → `{ ok: true }` ; 400 si le lien est invalide, expiré ou déjà utilisé, 422 si mot de passe < 10 caractères |
 | POST | `/register` | — | `{ name, email, password }` → compte **abonné** (201) ; 409 si l'e-mail existe, 422 si mot de passe < 10 caractères, 429 au-delà de 5 comptes/heure/IP |
 
 Implémentation : `backend/` (Symfony 7.4). Les comptes de test de `docs/comptes-de-test.md` sont créés par
@@ -115,7 +117,7 @@ Champs d'une visualisation selon `chartType` :
 | PUT | `/articles/{id}/blocks/{blockId}/rating` | connecté non banni | `{ value: 0..5 }` (remplace la note précédente) |
 | GET | `/ratings/summary` | tous | `[{ articleId, average, count }]` (tri « mieux notés ») |
 | GET | `/articles/{id}/comments` | tous | Commentaires |
-| POST | `/articles/{id}/comments` | connecté non banni | `{ text }` |
+| POST | `/articles/{id}/comments` | connecté non banni | `{ text, parentId? }` : `parentId` = réponse à un commentaire du même article (fil à un niveau : une réponse à une réponse est rattachée au commentaire d'origine) |
 | DELETE | `/comments/{id}` | auteur du commentaire, admin | |
 
 ## Jeux de données
@@ -130,7 +132,7 @@ téléchargé par le navigateur au moment d'afficher la visualisation.
 | PUT | `/datasets/{id}` | fournisseur, admin | Modifie (types des variables…) |
 | DELETE | `/datasets/{id}` | fournisseur, admin | 409 si utilisé par un article |
 | POST | `/files` | fournisseur, auteur, admin | Dépôt d'un CSV (multipart `file`) → `{ url, name, size }` |
-| GET | `/proxy/{datasetId}` | tous | Relais vers une API open data qui exige une clé (**pas encore implémenté**) |
+| GET | `/proxy/{datasetId}` | tous | Relais vers une API open data qui exige une clé (cache 5 min) ; 404 si la source n'est pas en proxy, 422 si la clé ou l'hôte ne sont pas autorisés, 502 si le service échoue, 503 si la clé n'est pas configurée |
 
 ```json
 {
@@ -156,6 +158,12 @@ La clé ne doit jamais arriver dans le navigateur. Le jeu de données enregistre
 `/api/proxy/{id}` lit l'URL en base, ajoute l'en-tête attendu (ex. `X-Auth-Token` pour football-data.org),
 met la réponse en cache quelques minutes (quotas des paliers gratuits) et la renvoie telle quelle.
 Seules les URL enregistrées en base peuvent être relayées (pas de proxy ouvert).
+
+Implémenté dans `backend/src/Service/OpenDataProxy.php`. Chaque clé est **liée à un seul hôte** : un fournisseur ne peut
+pas faire envoyer une clé (ni `APP_SECRET`) vers un autre serveur. Clés reconnues : `FOOTBALL_DATA_KEY`
+(`api.football-data.org`, en-tête `X-Auth-Token`), `API_SPORTS_KEY` (`v3.football.api-sports.io`, `x-apisports-key`),
+`THESPORTSDB_KEY` (`www.thesportsdb.com`, `X-API-KEY`). Les valeurs vont dans `backend/.env.local` (ou `.env` de Docker),
+jamais dans le dépôt. La vérification est faite deux fois : à l'enregistrement du jeu de données (422) et à chaque appel.
 
 ## Médiathèque et thèmes
 

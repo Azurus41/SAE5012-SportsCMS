@@ -20,6 +20,13 @@ framework:
             policy: sliding_window
             limit: 5
             interval: '1 hour'
+        # Mot de passe oublié : 3 demandes par heure (adresse IP + e-mail).
+        password_reset:
+            policy: sliding_window
+            limit: 3
+            interval: '1 hour'
+    mailer:
+        dsn: '%env(MAILER_DSN)%'
 
 when@prod:
     framework:

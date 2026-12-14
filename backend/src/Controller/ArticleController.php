@@ -191,11 +191,22 @@ class ArticleController extends ApiController
         $user = $this->requireUser();
         $this->guard($this->can->comment($user), 'Connectez-vous en tant qu’abonné pour commenter.');
         $article = $this->readable($id);
-        $text = trim((string) Input::string($this->body($request), 'text', 5000, 'Commentaire'));
+        $in = $this->body($request);
+        $text = trim((string) Input::string($in, 'text', 5000, 'Commentaire'));
         if ('' === $text) {
             Input::fail('Le commentaire est vide.');
         }
         $comment = new Comment(Ids::make('c'), $article, $user, $text);
+        // Réponse en fil : le parent doit appartenir au même article. On reste sur un seul niveau
+        // (une réponse à une réponse est rattachée au commentaire d'origine), comme sur un forum simple.
+        $parentId = $in['parentId'] ?? null;
+        if (null !== $parentId) {
+            $parent = \is_string($parentId) ? $this->em->find(Comment::class, $parentId) : null;
+            if (null === $parent || $parent->article->id !== $article->id) {
+                Input::fail('Le commentaire auquel vous répondez n’existe pas sur cet article.');
+            }
+            $comment->parent = $parent->parent ?? $parent;
+        }
         $this->em->persist($comment);
         $this->em->flush();
 

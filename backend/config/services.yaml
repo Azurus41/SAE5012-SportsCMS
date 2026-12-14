@@ -11,6 +11,14 @@ services:
             string $uploadDir: '%app.upload_dir%'
             string $uploadUrl: '%app.upload_url%'
             string $seedFile: '%app.seed_file%'
+            string $frontUrl: '%env(FRONT_URL)%'
+            string $mailerFrom: '%env(MAILER_FROM)%'
+
+    # Proxy open data : client HTTP et cache applicatif de Symfony (clé lue dans les variables d'environnement).
+    App\Service\OpenDataProxy:
+        arguments:
+            $cache: '@cache.app'
+            $env: null
 
     App\:
         resource: '../src/'
