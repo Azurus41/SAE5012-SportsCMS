@@ -132,7 +132,7 @@ const header = [
   new Paragraph({ children: [new TextRun({ text: 'NOMS : ', bold: true }), new TextRun('BOURDIN POMBO — GUILLON')] }),
   new Paragraph({ children: [new TextRun({ text: 'Prénoms : ', bold: true }), new TextRun('Azur — Ewen')] }),
   new Paragraph({ children: [new TextRun({ text: 'Groupe : ', bold: true }), new TextRun('Azur BOURDIN POMBO et Ewen GUILLON')] }),
-  new Paragraph({ children: [new TextRun({ text: 'Date : ', bold: true }), new TextRun('14/10/2026')], spacing: { after: 360 } }),
+  new Paragraph({ children: [new TextRun({ text: 'Date : ', bold: true }), new TextRun(process.env.DOC_DATE || '14/10/2026')], spacing: { after: 360 } }),
   new Paragraph({ heading: HeadingLevel.TITLE, alignment: AlignmentType.CENTER, children: [new TextRun(title)] }),
   new Paragraph({ alignment: AlignmentType.CENTER, spacing: { after: 360 },
     children: [new TextRun({ text: 'BUT MMI Blois — SAÉ 501.2 — R508 Déploiement de services (J. Lasserre)', italics: true, color: '595959' })] }),
