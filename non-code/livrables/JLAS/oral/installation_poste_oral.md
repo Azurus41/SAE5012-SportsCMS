@@ -7,7 +7,7 @@ la commande à lancer et le résultat attendu. Ne passez pas à l'étape suivant
 - Durée : 45 min à 1 h (dont 2 redémarrages possibles).
 - Il faut : les **droits administrateur** sur le PC, ~15 Go d'espace disque libre, une bonne connexion.
 - Toutes les commandes se tapent dans **PowerShell**.
-- À la fin : faire une répétition complète avec [`07_fiche_oral.md`](07_fiche_oral.md).
+- À la fin : faire une répétition complète avec [`fiche_oral.md`](fiche_oral.md).
 
 ---
 
@@ -146,7 +146,7 @@ Pendant l'oral, lancer les commandes de la partie volumes **depuis ce dossier**
 
 ## Étape 7 — Répétition générale (10 min)
 
-Dérouler **toute** la fiche [`07_fiche_oral.md`](07_fiche_oral.md) une fois, du début à la fin, chronomètre en main.
+Dérouler **toute** la fiche [`fiche_oral.md`](fiche_oral.md) une fois, du début à la fin, chronomètre en main.
 Elle commence par un nettoyage, donc elle peut être rejouée autant de fois que nécessaire.
 
 ## Le jour de l'oral
