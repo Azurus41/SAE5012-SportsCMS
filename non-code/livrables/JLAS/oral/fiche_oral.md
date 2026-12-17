@@ -135,10 +135,10 @@ Ewen :
 *« Les images ne sont pas construites ici : à chaque push sur GitHub, GitHub Actions les construit et les publie sur Docker Hub. N'importe quel poste les récupère avec docker compose pull. »* Montrer https://hub.docker.com/u/azurus41.
 
 ```powershell
-docker compose down
+docker compose --profile back down
 ```
 
-*« La commande down arrête tout mais garde les volumes : la base de données est conservée. Merci, nous sommes prêts pour vos questions. »*
+*« La commande down arrête et supprime les conteneurs et le réseau, mais garde les volumes : la base de données est conservée. On remet le profil « back », comme au démarrage, sinon le conteneur PHP resterait allumé. Merci, nous sommes prêts pour vos questions. »*
 
 ## Plan B
 
@@ -156,12 +156,12 @@ docker compose down
 | Pourquoi `-p 8080:80` ? | Le port 8080 de l'hôte est relié au port 80 du conteneur, qui est isolé sinon. |
 | VM ou conteneur, sécurité ? | La VM isole plus fort (noyau séparé) ; le conteneur partage le noyau de l'hôte mais est bien plus léger et rapide. |
 | WSL ? | Le sous-système Windows pour Linux : un vrai noyau Linux dans une VM légère, utilisé par Docker Desktop. |
-| Tout arrêter et effacer ? | `docker stop $(docker ps -q)` puis `docker system prune -a --volumes`. |
-| `docker compose down -v` ? | Supprime aussi les volumes, donc la base de données. |
+| Tout arrêter et effacer ? | `docker stop $(docker ps -q)` puis `docker system prune -a` (conteneurs, réseaux, images). Les volumes nommés, comme la base, restent : il faut `docker volume prune -a` pour les effacer. **À ne pas lancer avant l'oral.** |
+| `docker compose --profile back down -v` ? | Supprime aussi les volumes, donc la base de données. |
 | Pourquoi un Dockerfile en deux étapes ? | Node ne sert qu'à construire le front ; l'image finale ne garde que nginx et les fichiers statiques. |
 | COPY ou volume ? | COPY fige le fichier dans l'image à la construction ; un volume est monté à l'exécution et persiste. |
 | Pourquoi Alpine ? | Une distribution de quelques Mo : images plus petites, moins de failles possibles. |
 | À quoi sert le healthcheck ? | PHP ne démarre que quand MySQL répond vraiment, pas seulement quand son conteneur est lancé. |
 | Où sont les mots de passe ? | Dans `.env`, ignoré par Git ; `.env.example` sert de modèle. Sur GitHub, dans les secrets Actions. |
-| Pourquoi ces versions ? | Ce sont les branches maintenues : nginx 1.30 stable, Node 24 LTS, PHP 8.5, MySQL 8.4 LTS. |
+| Pourquoi ces versions ? | Ce sont les branches maintenues : nginx 1.30 stable, Node 24 LTS, PHP 8.5, MySQL 8.4 LTS. La démo affiche nginx 1.31 car `nginx:alpine` suit la dernière version ; Touchline fixe `nginx:1.30-alpine`. |
 | Et la commande `sleep 600` ? | Alpine n'a pas de service qui tourne en continu : sans commande longue, le conteneur s'arrêterait aussitôt. |
