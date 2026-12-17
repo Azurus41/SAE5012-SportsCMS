@@ -16,6 +16,10 @@ Démo sur le PC d'Ewen · 10 minutes · commandes à taper et phrases à dire
 
 ## Avant de passer (10 minutes avant)
 
+**Le plus simple :** brancher le PC, double-cliquer sur **ORAL DOCKER** (Bureau du PC d'Ewen) et attendre « TOUT EST PRET ». Taper ensuite toutes les commandes dans cette fenêtre.
+
+**Sinon, à la main :**
+
 - [ ] Brancher le PC et fermer VS Code, les jeux et les onglets inutiles.
 
 - [ ] Lancer **Docker Desktop** et attendre **Engine running**.
@@ -47,6 +51,8 @@ docker run --rm hello-world
 ## La démonstration
 
 Pour chaque étape : on tape la commande, on dit la phrase, on montre le résultat.
+
+**Toujours faire Ctrl + F5 sur chaque page ouverte :** sinon Chrome peut réafficher une ancienne page.
 
 ## 1. Pourquoi Docker — AZUR (0:00 à 1:30)
 
@@ -90,7 +96,7 @@ docker run -d --name web -p 8080:80 nginx:alpine
 
 **Options :** `-d` : en arrière-plan. `--name web` : son nom. `-p 8080:80` : port du PC, puis port du conteneur.
 
-**Navigateur :** **localhost:8080** affiche « Welcome to nginx! »
+**Navigateur :** Ouvrir **localhost:8080**, puis **Ctrl + F5** : « Welcome to nginx! »
 
 ```powershell
 docker ps
@@ -137,7 +143,7 @@ docker cp non-code\livrables\JLAS\tp1-fichiers\index.html web1:/usr/share/nginx/
 
 **À dire :** « docker cp copie notre page depuis le PC vers le conteneur. Comme ce dossier est le volume, la page est rangée dedans. »
 
-**Navigateur :** **localhost:8081** affiche notre page « TP Docker - persistance »
+**Navigateur :** Ouvrir **localhost:8081**, puis **Ctrl + F5** : « Page servie par nginx depuis un volume Docker »
 
 ```powershell
 docker rm -f web1
@@ -146,7 +152,7 @@ docker run -d --name web2 -p 8081:80 -v site:/usr/share/nginx/html nginx:alpine
 
 **À dire :** « Je supprime ce conteneur, puis j'en crée un nouveau, web2, avec le même volume. Je n'ai pas recopié la page. »
 
-**Navigateur :** Actualiser **localhost:8081** : la page est toujours là.
+**Navigateur :** **Ctrl + F5** sur **localhost:8081** : la même page est toujours là.
 
 **À dire :** « Le conteneur a changé, mais les données sont restées. C'est ce qu'on utilise pour la base de données de Touchline : on peut recréer MySQL sans perdre les articles. »
 
@@ -218,7 +224,7 @@ docker compose ps
 
 **À l'écran :** web, php, db (healthy) et phpmyadmin. Le démarrage prend environ 15 secondes.
 
-**Navigateur :** **localhost:8080** : Touchline. **localhost:8081** : phpMyAdmin.
+**Navigateur :** **localhost:8080**, puis **Ctrl + F5** : Touchline. **localhost:8081**, puis **Ctrl + F5** : phpMyAdmin.
 
 **Ewen dit :** « Ces images, on ne les construit pas sur ce PC. À chaque mise à jour de la branche principale sur GitHub, GitHub Actions les construit et les publie sur Docker Hub. Il suffit ensuite de les télécharger. »
 
@@ -248,7 +254,7 @@ docker compose --profile back down
 | **« port is already allocated »** | `docker ps`, puis `docker rm -f <nom>`, et on relance. |
 | **« name is already in use »** | `docker rm -f <nom>`, et on relance. |
 | **« no configuration file provided »** | Mauvais dossier : refaire le `cd` de la page 1. |
-| **Page nginx au lieu de Touchline** | **Ctrl + F5**, ou une fenêtre de navigation privée. |
+| **Le navigateur affiche une ancienne page** | **Ctrl + F5**, ou une fenêtre de navigation privée. |
 | **« cannot connect » ou « Internal Server Error »** | Regarder Docker Desktop et attendre **Engine running**. |
 | **docker-desktop est Stopped** | Docker est en veille : `docker run --rm hello-world`, puis recommencer. |
 | **Tout est très lent** | Gestionnaire des tâches, trier par mémoire, fermer le plus gourmand. |
