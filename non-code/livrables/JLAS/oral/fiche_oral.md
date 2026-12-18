@@ -11,11 +11,11 @@ Le texte en italique est à dire pendant que la commande tourne. Une commande pa
 | Avant (TP) | Pendant l'oral | Gain |
 |---|---|---|
 | `docker exec -it nginx-web sh`, puis `nginx -v`, puis `exit` | `docker exec web nginx -v` | pas de terminal interactif à quitter |
-| `cd` dans `tp1-fichiers` puis `docker cp index.html …` | `docker cp` avec le chemin complet, depuis la racine | pas de changement de dossier |
-| Deux réseaux (`mon_reseau`, `mon_reseau_web`) | Un seul réseau `reseau` pour le ping et le serveur web | 4 commandes de moins |
-| `docker run -it … alpine sh`, `apk add curl`, `curl`, `exit` | `docker run --rm --network reseau alpine wget -qO- serveur_web` | aucun téléchargement, une seule ligne (`wget` est déjà dans Alpine) |
+| `cd` dans `tp1-fichiers` puis `docker cp index.html …` | `docker cp` de `index.php` avec le chemin complet, depuis la racine | pas de changement de dossier |
+| Une page HTML statique servie par nginx | Une page PHP qui affiche `phpinfo()` et l'état de la connexion à MySQL | on montre PHP et une vraie base de données |
+| Deux réseaux (`mon_reseau`, `mon_reseau_web`) | Un seul réseau `reseau` : PHP y joint MySQL par son nom | la connexion se voit dans le navigateur |
 | Nettoyage à la main avant l'oral | Script `preparer-oral.ps1` | une commande |
-| Noms longs (`nginx-web`, `alpine1`) | Noms courts (`web`, `a1`, `a2`) | moins de fautes de frappe |
+| Noms longs (`nginx-web`, `alpine1`) | Noms courts (`web`, `web1`, `web2`, `base`) | moins de fautes de frappe |
 
 ## 5 minutes avant de passer
 
@@ -24,6 +24,7 @@ powershell -ExecutionPolicy Bypass -File non-code\livrables\JLAS\oral\preparer-o
 ```
 
 Le script vérifie que Docker répond, télécharge toutes les images et supprime les restes des répétitions.
+**Sur le PC d'Ewen, déjà prêt : ne pas lancer ce script** (il retélécharge les images). Utiliser le lanceur ORAL DOCKER du Bureau.
 Ensuite : ouvrir le diaporama, un navigateur, et fermer VS Code et les logiciels gourmands.
 
 PC pas encore prêt ? Suivre d'abord [`installation_poste_oral.md`](installation_poste_oral.md).
@@ -72,48 +73,41 @@ docker rm -f web
 ## 4:30 – 6:30 · Azur : volumes et persistance (diapo 7)
 
 ```powershell
-docker run -d --name web1 -p 8081:80 -v site:/usr/share/nginx/html nginx:alpine
-docker cp non-code\livrables\JLAS\tp1-fichiers\index.html web1:/usr/share/nginx/html/index.html
+docker run -d --name web1 -p 8081:80 -v site:/app azurus41/touchline-php php -S 0.0.0.0:80 -t /app
+docker cp non-code\livrables\JLAS\tp1-fichiers\index.php web1:/app/index.php
 ```
 
-Navigateur : **http://localhost:8081** → notre page.
+Navigateur : **http://localhost:8081**, puis **Ctrl + F5** → bandeau rouge « Base de données non connectée », puis le tableau `phpinfo()`.
 
-*« Le volume « site » est un espace de stockage géré par Docker, monté dans le dossier du site. On y copie notre page. »*
+*« On lance un conteneur PHP, avec l'image du back de Touchline, et on branche un volume nommé « site » sur le dossier qu'il sert. On y copie notre page PHP : elle affiche phpinfo, toute la configuration de PHP, et en haut l'état de la connexion à une base. Le bandeau est rouge, car il n'y a pas encore de base. »*
 
 ```powershell
 docker rm -f web1
-docker run -d --name web2 -p 8081:80 -v site:/usr/share/nginx/html nginx:alpine
+docker run -d --name web2 -p 8081:80 -v site:/app azurus41/touchline-php php -S 0.0.0.0:80 -t /app
 ```
 
-Navigateur : actualiser **http://localhost:8081** → la page est toujours là.
+Navigateur : **Ctrl + F5** sur **http://localhost:8081** → la page est toujours là.
 
-*« Le premier conteneur est supprimé, mais un nouveau conteneur qui monte le même volume retrouve la page. Sans volume, le fichier serait parti avec le conteneur : sa couche d'écriture disparaît quand on le supprime. C'est pour ça que notre base de données Touchline est sur un volume. »*
+*« Le premier conteneur est supprimé, mais un nouveau conteneur qui monte le même volume retrouve la page. Sans volume, le fichier serait parti avec le conteneur : sa couche d'écriture disparaît quand on le supprime. C'est pour ça que notre base de données Touchline est sur un volume. On garde web2 pour la suite. »*
 
-```powershell
-docker rm -f web2
-docker volume rm site
-```
-
-## 6:30 – 8:30 · Ewen : réseaux (diapo 8)
+## 6:30 – 8:30 · Ewen : réseaux et connexion à la base (diapo 8)
 
 ```powershell
 docker network create reseau
-docker run -d --name a1 --network reseau alpine sleep 600
-docker run -d --name a2 --network reseau alpine sleep 600
-docker exec a1 ping -c 2 a2
+docker run -d --name base --network reseau -e MYSQL_ROOT_PASSWORD=oral mysql:8.4
+docker network connect reseau web2
+docker exec web2 ping -c 2 base
 ```
 
-*« On crée un réseau de type bridge, et on y branche deux petits conteneurs Alpine. a1 joint a2 par son nom : un réseau créé par nous fournit un DNS interne, ce que le réseau par défaut ne fait pas. »*
+*« On crée un réseau de type bridge et on y lance MySQL sous le nom « base » ; l'option -e lui passe son mot de passe. On branche ensuite notre conteneur PHP sur le même réseau. Il trouve la base par son nom : un réseau créé par nous fournit un DNS interne, ce que le réseau par défaut ne fait pas. »*
+
+Navigateur : **Ctrl + F5** sur **http://localhost:8081** → bandeau vert « Connecté à la base MySQL « base » (version 8.4.13) ». Encore rouge (« Connection refused ») : MySQL démarre encore (15 à 20 s), refaire Ctrl + F5.
+
+*« Le bandeau est vert : PHP s'est connecté à MySQL avec juste le nom « base », sans publier aucun port de la base sur notre PC. C'est exactement comme ça que, dans Touchline, PHP joint la base de données : avec le nom « db ». »*
 
 ```powershell
-docker run -d --name serveur_web --network reseau nginx:alpine
-docker run --rm --network reseau alpine wget -qO- serveur_web
-```
-
-*« Un conteneur client sur le même réseau récupère la page du serveur web par son nom, sans publier aucun port sur notre PC. C'est exactement comme ça que, dans Touchline, PHP joint la base de données : avec le nom « db ». »*
-
-```powershell
-docker rm -f a1 a2 serveur_web
+docker rm -f -v web2 base
+docker volume rm site
 docker network rm reseau
 ```
 
@@ -164,4 +158,6 @@ docker compose --profile back down
 | À quoi sert le healthcheck ? | PHP ne démarre que quand MySQL répond vraiment, pas seulement quand son conteneur est lancé. |
 | Où sont les mots de passe ? | Dans `.env`, ignoré par Git ; `.env.example` sert de modèle. Sur GitHub, dans les secrets Actions. |
 | Pourquoi ces versions ? | Ce sont les branches maintenues : nginx 1.30 stable, Node 24 LTS, PHP 8.5, MySQL 8.4 LTS. La démo affiche nginx 1.31 car `nginx:alpine` suit la dernière version ; Touchline fixe `nginx:1.30-alpine`. |
-| Et la commande `sleep 600` ? | Alpine n'a pas de service qui tourne en continu : sans commande longue, le conteneur s'arrêterait aussitôt. |
+| Pourquoi le bandeau est d'abord rouge ? | La page cherche une base nommée « base » ; elle n'existe pas encore, et `web2` n'est pas encore sur le réseau. |
+| Un mot de passe dans la commande ? | C'est une base de démonstration jetable. Dans Touchline, les mots de passe sont dans `.env`, jamais dans le code. |
+| À quoi sert `-v` dans `docker rm -f -v` ? | MySQL crée son propre volume anonyme ; `-v` le supprime avec le conteneur. |

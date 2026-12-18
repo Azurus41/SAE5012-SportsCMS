@@ -13,7 +13,7 @@ docker compose --profile back pull -q
 
 Write-Host "3/3 Nettoyage des répétitions" -ForegroundColor Cyan
 docker compose --profile back down 2>$null
-docker rm -f web web1 web2 a1 a2 serveur_web 2>$null | Out-Null
+docker rm -f -v web web1 web2 base 2>$null | Out-Null
 docker volume rm site 2>$null | Out-Null
 docker network rm reseau 2>$null | Out-Null
 
