@@ -9,12 +9,16 @@ Démo sur le PC d'Ewen · 10 minutes · commandes à taper et phrases à dire
 | 0:00 | **AZUR** | Pourquoi Docker | Le même environnement partout |
 | 1:30 | **EWEN** | WSL 2 | Un Linux dans Windows |
 | 2:30 | **EWEN** | Images et conteneurs | La recette et le plat |
-| 4:30 | **AZUR** | Volumes | Les données survivent |
-| 6:30 | **EWEN** | Réseaux | Ils se parlent par leur nom |
+| 4:30 | **AZUR** | Volumes | Une page PHP qui survit |
+| 6:30 | **EWEN** | Réseaux | PHP se connecte à MySQL |
 | 8:30 | **AZUR**, puis **EWEN** | Touchline | Tout lancer en une commande |
 | 10:00 | **FIN** | Questions |  |
 
 ## Avant de passer (10 minutes avant)
+
+**Le plus simple :** brancher le PC, double-cliquer sur **ORAL DOCKER** (Bureau du PC d'Ewen) et attendre « TOUT EST PRET ». Taper ensuite toutes les commandes dans cette fenêtre.
+
+**Sinon, à la main :**
 
 - [ ] Brancher le PC et fermer VS Code, les jeux et les onglets inutiles.
 
@@ -30,7 +34,7 @@ cd "$HOME\OneDrive - stfelixlasalle\Documents\SAE 5012\SAE5012-SportsCMS"
 
 ```powershell
 docker compose --profile back down
-docker rm -f web web1 web2 a1 a2 serveur_web
+docker rm -f -v web web1 web2 base
 docker volume rm site
 docker network rm reseau
 ```
@@ -48,11 +52,13 @@ docker run --rm hello-world
 
 Pour chaque étape : on tape la commande, on dit la phrase, on montre le résultat.
 
+**Toujours faire Ctrl + F5 sur chaque page ouverte :** sinon Chrome peut réafficher une ancienne page.
+
 ## 1. Pourquoi Docker — AZUR (0:00 à 1:30)
 
-**À dire :** « Bonjour, nous sommes Azur et Ewen. Pour notre SAÉ, nous développons Touchline, un site d'articles sur le sport. Il a besoin de nginx, de PHP et de MySQL. Si chacun les installe à sa façon, le site marche sur un PC et pas sur l'autre. Docker règle ce problème : il range chaque logiciel, avec tout ce qu'il lui faut, dans une boîte appelée conteneur. Cette boîte fonctionne pareil sur tous les PC. »
+**À dire :** « Bonjour, nous sommes Azur et Ewen. Notre SAÉ, Touchline, est un site d'articles sur le sport qui utilise nginx, PHP et MySQL. Docker range chaque logiciel, avec tout ce qu'il lui faut, dans une boîte appelée conteneur, qui fonctionne pareil sur tous les PC. »
 
-**À dire :** « La différence avec une machine virtuelle : la machine virtuelle contient un système complet, donc elle est lourde. Le conteneur partage le noyau du système qui l'héberge : il est léger et démarre en une seconde environ. »
+**À dire :** « Une machine virtuelle contient un système complet, donc elle est lourde. Un conteneur partage le noyau de la machine : il est léger et démarre en une seconde. »
 
 ```powershell
 docker version --format "Client : {{.Client.Os}}  /  Serveur : {{.Server.Os}}"
@@ -78,7 +84,7 @@ wsl -l -v
 docker images
 ```
 
-**À dire :** « Voici les images déjà présentes sur mon PC. Une image, c'est comme une recette : un modèle qu'on ne modifie pas. On les télécharge depuis Docker Hub, la bibliothèque en ligne de Docker. »
+**À dire :** « Une image, c'est une recette : un modèle qu'on ne modifie pas, téléchargé depuis Docker Hub. »
 
 **À l'écran :** La liste des images : nginx, alpine, mysql, phpmyadmin, touchline…
 
@@ -86,17 +92,17 @@ docker images
 docker run -d --name web -p 8080:80 nginx:alpine
 ```
 
-**À dire :** « Avec docker run, je crée un conteneur à partir de l'image nginx, qui est un serveur web. Si l'image est la recette, le conteneur est le plat : c'est lui qui tourne vraiment. Un conteneur est isolé, donc je relie le port 8080 de mon PC à son port 80 pour pouvoir y accéder. »
+**À dire :** « docker run crée un conteneur à partir de l'image nginx, un serveur web. Si l'image est la recette, le conteneur est le plat. Je relie le port 8080 de mon PC au port 80 du conteneur. »
 
 **Options :** `-d` : en arrière-plan. `--name web` : son nom. `-p 8080:80` : port du PC, puis port du conteneur.
 
-**Navigateur :** **localhost:8080** affiche « Welcome to nginx! »
+**Navigateur :** Ouvrir **localhost:8080**, puis **Ctrl + F5** : « Welcome to nginx! »
 
 ```powershell
 docker ps
 ```
 
-**À dire :** « docker ps affiche les conteneurs qui tournent. On retrouve le nôtre, avec son nom et ses ports. »
+**À dire :** « docker ps liste les conteneurs qui tournent. »
 
 ```powershell
 docker stop web
@@ -109,7 +115,7 @@ docker start web
 docker exec web nginx -v
 ```
 
-**À dire :** « docker exec lance une commande à l'intérieur du conteneur. Ici, je demande la version de nginx. nginx n'est pas installé sur mon PC, il est seulement dans le conteneur. »
+**À dire :** « docker exec lance une commande dans le conteneur : nginx n'est pas installé sur mon PC, seulement dedans. »
 
 **À l'écran :** nginx version: nginx/1.31…
 
@@ -121,45 +127,40 @@ docker rm -f web
 
 ## 4. Volumes — AZUR (4:30 à 6:30)
 
-**À dire :** « On vient de voir qu'un conteneur se supprime facilement. Mais alors, que deviennent ses fichiers ? Ils disparaissent avec lui. Pour les garder, on utilise un volume : un espace de stockage séparé du conteneur, un peu comme une clé USB qu'on branche dessus. »
+**À dire :** « Un conteneur supprimé perd ses fichiers. Pour les garder, on utilise un volume : un stockage séparé, comme une clé USB qu'on branche dessus. »
 
 ```powershell
-docker run -d --name web1 -p 8081:80 -v site:/usr/share/nginx/html nginx:alpine
+docker run -d --name web1 -p 8081:80 -v site:/app azurus41/touchline-php php -S 0.0.0.0:80 -t /app
 ```
 
-**À dire :** « Je crée un serveur web et je lui branche un volume nommé « site », à l'endroit où nginx range ses pages. »
+**À dire :** « Je lance un conteneur PHP, avec l'image du back de Touchline, et je branche le volume « site » sur le dossier qu'il sert. »
 
-**Options :** `-v site:/usr/share/nginx/html` : nom du volume, puis dossier du conteneur où on le branche.
+**Options :** `-v site:/app` : nom du volume, puis dossier du conteneur. `php -S 0.0.0.0:80 -t /app` : le serveur web intégré à PHP sert le dossier /app.
 
 ```powershell
-docker cp non-code\livrables\JLAS\tp1-fichiers\index.html web1:/usr/share/nginx/html/index.html
+docker cp non-code\livrables\JLAS\tp1-fichiers\index.php web1:/app/index.php
 ```
 
-**À dire :** « docker cp copie notre page depuis le PC vers le conteneur. Comme ce dossier est le volume, la page est rangée dedans. »
+**À dire :** « Je copie notre page PHP dans le volume. Elle affiche phpinfo, la configuration de PHP, et en haut l'état de la connexion à une base. »
 
-**Navigateur :** **localhost:8081** affiche notre page « TP Docker - persistance »
+**Navigateur :** Ouvrir **localhost:8081**, puis **Ctrl + F5** : bandeau **rouge** « Base de données non connectée », puis le tableau phpinfo (PHP Version 8.5).
+
+**À dire :** « Le bandeau est rouge : il n'y a pas encore de base. Ewen va s'en occuper. »
 
 ```powershell
 docker rm -f web1
-docker run -d --name web2 -p 8081:80 -v site:/usr/share/nginx/html nginx:alpine
+docker run -d --name web2 -p 8081:80 -v site:/app azurus41/touchline-php php -S 0.0.0.0:80 -t /app
 ```
 
 **À dire :** « Je supprime ce conteneur, puis j'en crée un nouveau, web2, avec le même volume. Je n'ai pas recopié la page. »
 
-**Navigateur :** Actualiser **localhost:8081** : la page est toujours là.
+**Navigateur :** **Ctrl + F5** sur **localhost:8081** : la même page est toujours là.
 
-**À dire :** « Le conteneur a changé, mais les données sont restées. C'est ce qu'on utilise pour la base de données de Touchline : on peut recréer MySQL sans perdre les articles. »
-
-```powershell
-docker rm -f web2
-docker volume rm site
-```
-
-**À dire :** « Je nettoie : le conteneur, puis le volume. Un volume se supprime à part, justement pour éviter les accidents. »
+**À dire :** « Le conteneur a changé, mais la page est restée. C'est pour ça que la base de Touchline est sur un volume. On garde web2 pour la suite. »
 
 ## 5. Réseaux — EWEN (6:30 à 8:30)
 
-**À dire :** « Une application utilise souvent plusieurs conteneurs, et ils doivent pouvoir se parler. Pour ça, on les met sur le même réseau. »
+**À dire :** « Notre page a besoin d'une base de données. Pour que deux conteneurs se parlent, on les met sur le même réseau. »
 
 ```powershell
 docker network create reseau
@@ -168,37 +169,40 @@ docker network create reseau
 **À dire :** « Je crée un réseau privé, qui s'appelle simplement « reseau ». »
 
 ```powershell
-docker run -d --name a1 --network reseau alpine sleep 600
-docker run -d --name a2 --network reseau alpine sleep 600
+docker run -d --name base --network reseau -e MYSQL_ROOT_PASSWORD=oral mysql:8.4
 ```
 
-**À dire :** « J'y place deux petits conteneurs, a1 et a2. Alpine est un Linux de quelques mégaoctets. La commande sleep les garde allumés dix minutes, sinon ils s'arrêteraient tout de suite. »
+**À dire :** « Je lance MySQL sur ce réseau, sous le nom « base » ; l'option -e lui donne son mot de passe. Il met une vingtaine de secondes à démarrer. »
+
+**Options :** `--network reseau` : branche le conteneur sur le réseau. `-e MYSQL_ROOT_PASSWORD=oral` : variable d'environnement, ici un mot de passe de démonstration.
 
 ```powershell
-docker exec a1 ping -c 2 a2
+docker network connect reseau web2
 ```
 
-**À dire :** « Depuis a1, j'appelle a2 directement par son nom, sans connaître son adresse IP. C'est Docker qui fait la correspondance, grâce à un DNS intégré au réseau. »
+**À dire :** « Je branche aussi notre conteneur PHP sur ce réseau, sans le redémarrer. »
+
+```powershell
+docker exec web2 ping -c 2 base
+```
+
+**À dire :** « web2 trouve la base par son nom, sans adresse IP, grâce au DNS intégré au réseau. »
 
 **À l'écran :** 2 packets received, 0% packet loss
 
-```powershell
-docker run -d --name serveur_web --network reseau nginx:alpine
-docker run --rm --network reseau alpine wget -qO- serveur_web
-```
+**Navigateur :** **Ctrl + F5** sur **localhost:8081** : bandeau **vert** « Connecté à la base MySQL « base » (version 8.4.13) ». S'il est encore rouge (Connection refused), MySQL démarre encore : attendre 10 secondes et refaire Ctrl + F5.
 
-**À dire :** « Cette fois, j'ajoute un serveur web sur le réseau, et un autre conteneur lui demande sa page. Je n'ai ouvert aucun port : le serveur est joignable par les conteneurs du réseau, pas depuis mon navigateur. Dans Touchline, PHP parle à la base de la même façon, avec le nom « db ». »
-
-**Options :** `--rm` : le conteneur se supprime tout seul à la fin. `wget -qO-` : affiche la page reçue.
-
-**À l'écran :** Le code HTML de la page « Welcome to nginx! »
+**À dire :** « Le bandeau est vert : PHP joint MySQL avec juste le nom « base », sans aucun port ouvert sur le PC. Dans Touchline, PHP joint la base de la même façon, avec le nom « db ». »
 
 ```powershell
-docker rm -f a1 a2 serveur_web
+docker rm -f -v web2 base
+docker volume rm site
 docker network rm reseau
 ```
 
-**À dire :** « Je supprime les trois conteneurs, puis le réseau. »
+**À dire :** « Je nettoie : les deux conteneurs, le volume, puis le réseau. »
+
+**Options :** `-v` avec `docker rm` : supprime aussi le stockage interne que MySQL crée tout seul.
 
 ## 6. Touchline avec Docker Compose — AZUR puis EWEN (8:30 à 10:00)
 
@@ -206,7 +210,7 @@ docker network rm reseau
 docker compose --profile back up -d --no-build
 ```
 
-**Azur dit :** « Jusqu'ici, on a tout lancé à la main, une commande par conteneur. Docker Compose décrit toute l'application dans un seul fichier et la lance en une seule commande. Touchline a quatre conteneurs : nginx pour le site, PHP pour le back, MySQL pour la base, et phpMyAdmin pour la consulter. PHP attend que MySQL soit vraiment prêt avant de démarrer : c'est le rôle du healthcheck. »
+**Azur dit :** « Docker Compose décrit toute l'application dans un seul fichier et la lance en une commande : nginx pour le site, PHP pour le back, MySQL et phpMyAdmin. Le healthcheck fait attendre PHP jusqu'à ce que MySQL soit prêt. »
 
 **Options :** `--profile back` : ajoute PHP. `--no-build` : utilise les images déjà téléchargées.
 
@@ -218,15 +222,15 @@ docker compose ps
 
 **À l'écran :** web, php, db (healthy) et phpmyadmin. Le démarrage prend environ 15 secondes.
 
-**Navigateur :** **localhost:8080** : Touchline. **localhost:8081** : phpMyAdmin.
+**Navigateur :** **localhost:8080**, puis **Ctrl + F5** : Touchline. **localhost:8081**, puis **Ctrl + F5** : phpMyAdmin.
 
-**Ewen dit :** « Ces images, on ne les construit pas sur ce PC. À chaque mise à jour de la branche principale sur GitHub, GitHub Actions les construit et les publie sur Docker Hub. Il suffit ensuite de les télécharger. »
+**Ewen dit :** « Ces images sont construites par GitHub Actions et publiées sur Docker Hub à chaque mise à jour du projet. »
 
 ```powershell
 docker compose --profile back down
 ```
 
-**Ewen dit :** « Une seule commande arrête et supprime tous les conteneurs. La base de données est conservée, parce qu'elle est dans un volume. Merci de nous avoir écoutés, nous sommes prêts pour vos questions. »
+**Ewen dit :** « Une commande arrête tout, et la base est conservée dans son volume. Merci, nous sommes prêts pour vos questions. »
 
 ## Les mots à connaître
 
@@ -238,6 +242,7 @@ docker compose --profile back down
 | **Port** | La porte d'entrée : `8080:80` relie le PC au conteneur. |
 | **Volume** | Le stockage qui reste quand le conteneur est supprimé. |
 | **Réseau** | Ce qui permet aux conteneurs de se parler par leur nom. |
+| **phpinfo** | Une page qui affiche toute la configuration de PHP. |
 | **Compose** | Un fichier qui décrit toute l'application, une commande pour la lancer. |
 
 ## Si ça bloque
@@ -247,8 +252,10 @@ docker compose --profile back down
 | **localhost:8080 n'affiche rien** | Aucun conteneur ne tourne : `docker ps`, puis relancer la commande `docker run` ou `up`. |
 | **« port is already allocated »** | `docker ps`, puis `docker rm -f <nom>`, et on relance. |
 | **« name is already in use »** | `docker rm -f <nom>`, et on relance. |
+| **localhost:8081 affiche 404 Not Found** | La page n'est pas copiée : refaire le `docker cp`. |
+| **Bandeau rouge « Connection refused »** | MySQL démarre encore : attendre 10 secondes, puis Ctrl + F5. |
 | **« no configuration file provided »** | Mauvais dossier : refaire le `cd` de la page 1. |
-| **Page nginx au lieu de Touchline** | **Ctrl + F5**, ou une fenêtre de navigation privée. |
+| **Le navigateur affiche une ancienne page** | **Ctrl + F5**, ou une fenêtre de navigation privée. |
 | **« cannot connect » ou « Internal Server Error »** | Regarder Docker Desktop et attendre **Engine running**. |
 | **docker-desktop est Stopped** | Docker est en veille : `docker run --rm hello-world`, puis recommencer. |
 | **Tout est très lent** | Gestionnaire des tâches, trier par mémoire, fermer le plus gourmand. |
