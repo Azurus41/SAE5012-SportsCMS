@@ -92,6 +92,12 @@ const mockApi = {
     async register() {
       throw new ApiError(501, 'La création de compte n’est possible qu’avec le serveur (version en ligne).');
     },
+    async forgotPassword() {
+      throw new ApiError(501, 'La réinitialisation du mot de passe n’est possible qu’avec le serveur (version en ligne).');
+    },
+    async resetPassword() {
+      throw new ApiError(501, 'La réinitialisation du mot de passe n’est possible qu’avec le serveur (version en ligne).');
+    },
     async logout() {
       try {
         localStorage.removeItem(SESSION_KEY);
@@ -295,11 +301,21 @@ const mockApi = {
     async list(articleId) {
       return delay(db.comments.filter((c) => c.articleId === articleId));
     },
-    async add(articleId, text) {
+    async add(articleId, text, parentId = null) {
       const user = currentUser();
       guard(can.comment(user), 'Connectez-vous en tant qu’abonné pour commenter.');
       if (!text.trim()) throw new ApiError(422, 'Le commentaire est vide.');
-      const c = { id: uid('c'), articleId, userId: user.id, text: text.trim(), createdAt: new Date().toISOString() };
+      // Fil à un niveau, comme côté Symfony : une réponse à une réponse est rattachée au commentaire d'origine.
+      const parent = parentId ? db.comments.find((x) => x.id === parentId && x.articleId === articleId) : null;
+      if (parentId && !parent) throw new ApiError(422, 'Le commentaire auquel vous répondez n’existe pas sur cet article.');
+      const c = {
+        id: uid('c'),
+        articleId,
+        userId: user.id,
+        text: text.trim(),
+        parentId: parent ? parent.parentId || parent.id : null,
+        createdAt: new Date().toISOString(),
+      };
       db.comments.push(c);
       persist();
       return delay(c);
@@ -307,7 +323,7 @@ const mockApi = {
     async remove(id) {
       const c = db.comments.find((x) => x.id === id);
       guard(can.deleteComment(currentUser(), c));
-      db.comments = db.comments.filter((x) => x.id !== id);
+      db.comments = db.comments.filter((x) => x.id !== id && x.parentId !== id);
       persist();
       return delay(true);
     },
