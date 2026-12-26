@@ -30,6 +30,8 @@ const httpApi = {
     login: (email, password) => call('POST', '/login', { email, password }),
     logout: () => call('POST', '/logout'),
     register: ({ name, email, password }) => call('POST', '/register', { name, email, password }),
+    forgotPassword: (email) => call('POST', '/password/forgot', { email }),
+    resetPassword: (token, password) => call('POST', '/password/reset', { token, password }),
   },
   users: {
     list: () => call('GET', '/users'),
@@ -69,7 +71,7 @@ const httpApi = {
   },
   comments: {
     list: (articleId) => call('GET', `/articles/${enc(articleId)}/comments`),
-    add: (articleId, text) => call('POST', `/articles/${enc(articleId)}/comments`, { text }),
+    add: (articleId, text, parentId = null) => call('POST', `/articles/${enc(articleId)}/comments`, { text, parentId }),
     remove: (id) => call('DELETE', `/comments/${enc(id)}`),
   },
   themes: {

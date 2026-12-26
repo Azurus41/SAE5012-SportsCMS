@@ -168,8 +168,7 @@ Publication à la main (sans GitHub Actions) : `docker login`, puis `docker comp
 Faits côté back (décembre 2026) : proxy des API open data à clé (`/api/proxy/{id}`), mot de passe oublié par e-mail
 (`/api/password/forgot` et `/reset`), réponses en fil aux commentaires (`parentId`), tests PHPUnit lancés par GitHub Actions.
 
-Reste côté front : la page `/reinitialiser-mot-de-passe?token=…` et le lien « Mot de passe oublié ? » de la page Connexion,
-l'affichage des réponses aux commentaires.
+Côté front : page `/reinitialiser-mot-de-passe` (demande du lien, puis nouveau mot de passe) et réponses en fil sous les commentaires.
 
 En production, renseigner dans `backend/.env.local` : `MAILER_DSN` (SMTP alwaysdata), `MAILER_FROM`,
 `FRONT_URL=https://deepdraft.fr/touchline` et les clés `FOOTBALL_DATA_KEY`… utiles.

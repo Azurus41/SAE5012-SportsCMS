@@ -8,6 +8,7 @@ import ExplorePage from './pages/ExplorePage.jsx';
 import ArticlePage from './pages/ArticlePage.jsx';
 import AuthorsPage from './pages/AuthorsPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
+import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 
 // L'éditeur et les paramètres ne servent qu'aux contributeurs : chargés à la demande (bundle public plus léger).
 const EditorPage = lazy(() => import('./editor/EditorPage.jsx'));
@@ -86,6 +87,7 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Route>
         <Route path="connexion" element={<LoginPage />} />
+        <Route path="reinitialiser-mot-de-passe" element={<ResetPasswordPage />} />
         <Route element={<EditorLayout />}>
           <Route path="editeur/nouveau" element={<EditorPage />} />
           <Route path="editeur/:id" element={<EditorPage />} />
