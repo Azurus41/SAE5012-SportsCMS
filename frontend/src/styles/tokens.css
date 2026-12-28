@@ -23,10 +23,6 @@
   --ink: #0d0f12;
   --chalk: #f3f1ea;
   --signal: #c6f432; /* uniquement sur fond sombre */
-  --surface: #fbfaf6;
-  --surface-alt: #e8e5da;
-  --muted: #5a5e66;
-  --control: #8b8d8f;
   --font-data: 'JetBrains Mono', ui-monospace, Consolas, monospace;
 
   /* États */
@@ -50,6 +46,15 @@
 @media (min-width: 768px) { :root { --gutter: 40px; } }
 @media (min-width: 960px) { :root { --header-height: 80px; } }
 @media (min-width: 1200px) { :root { --gutter: 80px; } }
+
+/* Déduites du thème : elles restent lisibles si un designer inverse les couleurs.
+   Déclarées partout où un thème peut s'appliquer, car une variable se calcule là où elle est écrite. */
+:root, .themed {
+  --surface: var(--block-bg);
+  --surface-alt: color-mix(in srgb, var(--text) 6%, var(--page-bg));
+  --muted: color-mix(in srgb, var(--text) 70%, var(--page-bg));
+  --control: color-mix(in srgb, var(--text) 48%, var(--page-bg));
+}
 
 /* Zone sombre (pied de page, menu du studio…) : les mêmes composants y restent lisibles. */
 .on-dark {

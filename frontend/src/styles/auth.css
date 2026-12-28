@@ -7,7 +7,7 @@
 .login-field { display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; }
 .login-field input { height: 50px; padding: 0 14px; border: 1.5px solid var(--control); border-radius: var(--radius); background: var(--surface); font-size: 16px; font-weight: 400; }
 .login-field input:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 35%, transparent); outline-offset: 0; border-color: var(--accent); }
-.login-field input::placeholder { color: #75777a; }
+.login-field input::placeholder { color: var(--control); }
 .login-help { display: flex; justify-content: flex-end; }
 .login-form a:not(.btn) { color: var(--accent); }
 .login-back { align-self: flex-start; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }

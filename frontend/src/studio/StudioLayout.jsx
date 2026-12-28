@@ -79,7 +79,7 @@ export function StudioSection({ path, children }) {
 
 function StudioClosed() {
   return (
-    <main className="app container page-pad" id="contenu">
+    <main className="container page-pad" id="contenu">
       <h1 className="page-title">Le studio est réservé à l’équipe</h1>
       <p className="lead-sm">
         Votre compte abonné permet de noter, commenter et signaler. Pour écrire, demandez un rôle d’auteur à l’administrateur du site.

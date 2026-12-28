@@ -6,7 +6,9 @@ body {
 }
 .app { min-height: 100vh; display: flex; flex-direction: column; background: var(--page-bg); color: var(--text); font-family: var(--font-body); }
 .app > main { flex: 1; }
+[hidden] { display: none !important; }
 img, svg { max-width: 100%; }
+img { height: auto; }
 h1, h2, h3, h4, p { margin: 0; }
 a { color: inherit; text-decoration: none; }
 a:hover { color: var(--accent); }
@@ -48,5 +50,3 @@ table { border-collapse: collapse; }
     transition-duration: .01ms !important; transition-delay: 0s !important; scroll-behavior: auto !important;
   }
 }
-
-img { height: auto; }

@@ -94,7 +94,7 @@ export default function ThemePage() {
 // Mini-page aux couleurs choisies.
 function ThemePreview({ values }) {
   return (
-    <div className="theme-preview" style={themeStyle(values)} aria-label="Aperçu du thème" role="img">
+    <div className="theme-preview themed" style={themeStyle(values)} aria-label="Aperçu du thème" role="img">
       <div className="preview-header">
         <BrandMark />
         <span className="wordmark">touchline</span>

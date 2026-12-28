@@ -1,0 +1,152 @@
+/* ---------- Éditeur : barre du haut, puis trois colonnes qui défilent chacune de leur côté ---------- */
+.editor { display: flex; flex-direction: column; height: 100vh; height: 100dvh; }
+.editor-workspace { position: relative; flex: 1; min-height: 0; display: grid; grid-template-columns: 272px minmax(0, 1fr) 328px; }
+.editor-sheet { min-width: 0; overflow-y: auto; }
+
+.editor-header { display: flex; align-items: center; gap: 12px; min-height: 60px; padding: 8px 16px; background: var(--ink); color: var(--chalk); }
+.editor-title { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.editor-title strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.save-state { flex: none; margin-left: auto; color: #9aa0a8; font-size: 14px; }
+.save-state.is-dirty { color: var(--signal); }
+.editor-actions { display: flex; align-items: center; gap: 8px; }
+.editor-header .icon-button { color: inherit; }
+.editor-header .icon-button:hover { background: #262b33; color: inherit; }
+.more-menu { position: relative; }
+.more-menu summary { list-style: none; cursor: pointer; }
+.more-menu summary::-webkit-details-marker { display: none; }
+.more-menu > div { position: absolute; right: 0; top: calc(100% + 8px); z-index: 40; display: flex; flex-direction: column; min-width: 230px; padding: 6px; border-radius: 6px; background: var(--surface); color: var(--ink); box-shadow: 0 16px 40px rgb(13 15 18 / .3); }
+.more-menu > div > * { padding: 9px 12px; border: 0; border-radius: var(--radius); background: none; font-size: 15px; text-align: left; }
+.more-menu > div > *:hover { background: var(--surface-alt); color: inherit; }
+.more-menu .danger { color: var(--danger); }
+
+/* ---------- Outils de mise en forme ---------- */
+.format-toolbar { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; justify-content: center; gap: 2px; padding: 8px 12px; border-bottom: 1px solid var(--border); background: var(--page-bg); }
+.format-toolbar hr { width: 1px; height: 22px; margin: 0 8px; border: 0; background: var(--border); }
+.format-toolbar .select { margin-right: 8px; }
+.letter { font: 700 17px/1 var(--font-body); }
+.letter.is-italic { font-style: italic; font-weight: 500; }
+.for-library, .for-settings { display: none; }
+
+/* ---------- La feuille ---------- */
+.sheet { padding: 40px max(40px, 50% - 390px) 0; background: var(--page-bg); color: var(--text); font-family: var(--font-body); }
+.auto-textarea, .sheet input { display: block; width: 100%; padding: 0; border: 0; outline: 0; background: none; overflow: hidden; resize: none; }
+.sheet ::placeholder { color: var(--control); opacity: 1; }
+.title-input { margin-top: 18px; font: 900 clamp(40px, 5vw, var(--title-size))/.95 var(--font-display); color: var(--title-color); text-transform: uppercase; }
+.summary-input { margin: 18px 0 28px; font-size: 19px; line-height: 1.5; }
+.cover-picker { position: relative; margin-bottom: 20px; }
+.cover-picker .cover { aspect-ratio: 21 / 8; }
+.cover-picker .form-actions { position: absolute; right: 12px; bottom: 12px; }
+.new-block { margin: 12px 0 24px; padding-block: 10px !important; font-size: var(--body-size); }
+.editor-count { padding: 24px 40px; color: var(--muted); font-size: 14px; text-align: center; }
+
+.editable-block { position: relative; margin-inline: -20px; padding: 10px 20px; border-radius: var(--radius); }
+.editable-block:hover { background: color-mix(in srgb, var(--surface) 60%, transparent); }
+.editable-block.is-selected { background: var(--surface); box-shadow: inset 3px 0 0 var(--accent); }
+.editable-block.is-dragged { opacity: .35; }
+.editable-block .block-heading { margin: 0; line-height: 1.2; }
+.editable-block .block-text { max-width: none; }
+.editable-block .pull-quote { margin: 0; }
+.quote-input { font: 700 clamp(28px, 3vw, 40px)/1.06 var(--font-display); }
+.sheet .cite-input { color: var(--muted); font-size: 15px; }
+.is-selected .chart-block.is-framed { background: var(--page-bg); }
+.block-handle { position: absolute; left: -12px; top: 12px; display: flex; padding: 6px 4px; color: var(--muted); opacity: 0; cursor: grab; }
+.editable-block:is(:hover, .is-selected) .block-handle { opacity: 1; }
+.block-toolbar { position: absolute; right: 12px; bottom: calc(100% - 10px); z-index: 10; display: flex; align-items: center; padding: 2px 4px 2px 12px; border-radius: 6px; background: var(--ink); color: var(--chalk); font-size: 14px; font-weight: 600; }
+.block-toolbar span:first-child { margin-right: 8px; }
+.block-toolbar .icon-button { width: 34px; height: 34px; color: inherit; }
+.block-toolbar .icon-button:hover:not(:disabled) { background: #2d333c; color: var(--signal); }
+.image-placeholder { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px; width: 100%; min-height: 200px; border: 2px dashed var(--control); border-radius: var(--radius); background: none; }
+.image-placeholder:hover { border-color: var(--accent); color: var(--accent); }
+
+/* Entre deux blocs : un « + » au survol, et la ligne bleue qui montre où un bloc glissé va se poser. */
+.inserter { position: relative; height: 14px; }
+.inserter::before { content: ''; position: absolute; inset: 6px 0 auto; height: 2px; background: var(--accent); opacity: 0; }
+.inserter > button { position: absolute; left: 50%; top: 50%; z-index: 5; display: flex; padding: 5px; border: 0; border-radius: 50%; background: var(--accent); color: #fff; opacity: 0; translate: -50% -50%; }
+.inserter:is(:hover, :focus-within, .is-open)::before, .inserter:is(:hover, :focus-within, .is-open) > button, .inserter.is-drop::before { opacity: 1; }
+.is-dragging .inserter > button { display: none; }
+.insert-menu { position: absolute; left: 50%; top: 20px; z-index: 30; width: 280px; padding: 6px; border-radius: 6px; background: var(--surface); box-shadow: 0 16px 44px rgb(13 15 18 / .26); translate: -50% 0; }
+.insert-menu button { display: flex; align-items: center; gap: 14px; width: 100%; padding: 9px 12px; border: 0; border-radius: var(--radius); background: none; text-align: left; }
+.insert-menu button:is(:hover, :focus-visible) { background: var(--accent-soft); outline: 0; }
+.insert-menu strong { display: block; font-size: 15px; }
+.insert-menu .muted { font-size: 13.5px; }
+/* Au doigt, pas de survol : le « + » reste visible. */
+@media (hover: none) { .inserter { height: 34px; } .inserter::before { inset-block-start: 16px; } .inserter > button { background: var(--surface-alt); color: var(--text); opacity: 1; } }
+
+/* ---------- Panneaux ---------- */
+.editor-panel { display: flex; flex-direction: column; gap: 14px; min-height: 0; padding: 16px; overflow-y: auto; background: var(--surface); }
+.is-library { border-right: 1px solid var(--border); }
+.is-settings { gap: 0; border-left: 1px solid var(--border); }
+.panel-tabs { display: flex; flex: none; gap: 3px; padding: 3px; border-radius: calc(var(--radius) + 3px); background: var(--surface-alt); }
+.panel-tabs button { flex: 1; min-height: 34px; border: 0; border-radius: var(--radius); background: none; color: var(--muted); font-size: 14px; font-weight: 600; }
+.panel-tabs button[aria-pressed='true'] { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgb(13 15 18 / .16); }
+
+.outline, .panel-datasets { margin: 0; padding: 0; list-style: none; }
+.outline li { position: relative; }
+.outline button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: var(--radius); background: none; color: var(--muted); font-size: 14px; text-align: left; }
+.outline li:not([class*='level-']) button { padding-left: 24px; }
+.outline li[class*='level-'] button { color: var(--text); font-weight: 600; }
+.outline button span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.outline button:hover { background: var(--surface-alt); }
+.outline button[aria-current] { background: var(--accent-soft); color: var(--accent); }
+.outline .is-drop::before, .outline .is-drop-after::after { content: ''; position: absolute; inset: -1px 0 auto; height: 2px; background: var(--accent); }
+.outline .is-drop-after::after { inset: auto 0 -1px; }
+.panel-media { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.panel-media button { padding: 0; border: 0; border-radius: var(--radius); background: none; overflow: hidden; }
+.panel-media img { display: block; width: 100%; aspect-ratio: 1; object-fit: cover; }
+.panel-datasets button { width: 100%; padding: 10px 12px; border: 0; border-radius: var(--radius); background: none; text-align: left; }
+.panel-datasets button:hover { background: var(--accent-soft); }
+.panel-datasets :is(strong, span) { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; }
+.panel-datasets span { font-size: 13px; }
+
+.settings-section { display: flex; flex-direction: column; gap: 16px; padding-block: 20px; border-bottom: 1px solid var(--border); }
+.settings-section:last-child { border: 0; }
+.settings-section h2 { font: 700 22px/1.05 var(--font-display); }
+.settings-section img { width: 100%; border-radius: var(--radius); }
+.settings-section .btn { align-self: flex-start; }
+.settings-section summary { display: flex; align-items: center; justify-content: space-between; list-style: none; cursor: pointer; }
+.settings-section summary::-webkit-details-marker { display: none; }
+.settings-section[open] summary .icon { rotate: 180deg; }
+details.settings-section { display: block; }
+details.settings-section > * + * { margin-top: 10px; }
+.checklist, .syntax { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; font-size: 15px; }
+.checklist li { display: flex; align-items: center; gap: 10px; }
+.checklist i { display: flex; align-items: center; justify-content: center; flex: none; width: 21px; height: 21px; border: 1.5px solid var(--control); border-radius: 50%; }
+.checklist .is-done i { border-color: var(--success); background: var(--success); color: #fff; }
+.syntax li { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+
+.type-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
+.type-grid button { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 4px 8px; border: 1.5px solid var(--border); border-radius: var(--radius); background: none; font-size: 12.5px; font-weight: 500; line-height: 1.2; text-align: center; }
+.type-grid button:hover:not(:disabled) { border-color: var(--text); }
+.type-grid button[aria-pressed='true'] { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.type-grid svg { width: 40px; fill: none; stroke: currentColor; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+.color-input { display: flex; align-items: center; gap: 12px; min-height: 34px; font-size: 14px; }
+.color-input input { width: 42px; height: 28px; padding: 2px; flex: none; border: 1.5px solid var(--control); border-radius: var(--radius); background: var(--surface); }
+
+.editor-preview { flex: 1; overflow-y: auto; background: var(--page-bg); color: var(--text); font-family: var(--font-body); padding-bottom: 96px; }
+.editor-preview .article-body { max-width: calc(780px + var(--gutter) * 2); margin-top: 56px; }
+
+/* ---------- Écrans plus petits : les panneaux passent par-dessus la feuille ---------- */
+.panel-veil { position: absolute; inset: 0; z-index: 24; border: 0; background: rgb(13 15 18 / .45); }
+@media (min-width: 1200px) { .panel-veil { display: none; } }
+@media (max-width: 1199px) {
+  .editor-workspace { grid-template-columns: minmax(0, 1fr); overflow: hidden; }
+  .editor-panel { position: absolute; inset: 0 auto 0 0; z-index: 25; width: min(340px, 88vw); visibility: hidden; translate: -100% 0; transition: translate .22s var(--ease-out), visibility .22s; }
+  .is-settings { left: auto; right: 0; translate: 100% 0; }
+  .editor-panel.is-open { visibility: visible; translate: 0 0; }
+  .for-library, .for-settings { display: inline-flex; }
+  .format-toolbar .for-library { margin-right: auto; }
+  .format-toolbar .for-settings { margin-left: auto; }
+}
+@media (max-width: 767px) {
+  .editor-header { flex-wrap: wrap; gap: 6px 8px; padding: 8px 12px; }
+  .editor-title { flex: 1; }
+  .editor-actions { width: 100%; }
+  .editor-actions .btn { flex: 1; padding-inline: 8px; }
+  .save-state { font-size: 13px; }
+  .format-toolbar { justify-content: flex-start; overflow-x: auto; }
+  .format-toolbar hr { flex: none; margin-inline: 4px; }
+  .sheet { padding: 24px 20px 0; }
+  .editable-block { margin-inline: -12px; padding-inline: 12px; }
+  .block-handle { display: none; }
+  .cover-picker .cover { aspect-ratio: 16 / 9; }
+}

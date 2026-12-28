@@ -1,8 +1,8 @@
 import { Suspense, lazy, useEffect } from 'react';
 import { Link, Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
-import api, { useApi } from './api/index.js';
 import { SiteFooter, SiteHeader } from './components/SiteChrome.jsx';
-import { pageKeyFromPath, themeStyle } from './theme/themeFields.js';
+import { pageKeyFromPath } from './theme/themeFields.js';
+import useThemeStyle from './theme/useThemeStyle.js';
 import HomePage from './pages/HomePage.jsx';
 import ExplorePage from './pages/ExplorePage.jsx';
 import ArticlePage from './pages/ArticlePage.jsx';
@@ -14,16 +14,6 @@ import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 const EditorPage = lazy(() => import('./editor/EditorPage.jsx'));
 const StudioRoutes = lazy(() => import('./studio/StudioRoutes.jsx'));
 
-// Thème du site + thème de la page courante (surcouche de variables CSS définies par les designers).
-function useThemeStyle() {
-  const { pathname } = useLocation();
-  const { data: themes = [] } = useApi(() => api.themes.list(), []);
-  const page = pageKeyFromPath(pathname);
-  const site = themes.find((t) => t.id === 'site');
-  const pageTheme = page && themes.find((t) => t.id === `page:${page}`);
-  return { ...themeStyle(site?.values), ...themeStyle(pageTheme?.values) };
-}
-
 function ScrollToTop() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -33,9 +23,10 @@ function ScrollToTop() {
 }
 
 function SiteLayout() {
-  const style = useThemeStyle();
+  const { pathname } = useLocation();
+  const style = useThemeStyle(pageKeyFromPath(pathname));
   return (
-    <div className="app" style={style}>
+    <div className="app themed" style={style}>
       <a href="#contenu" className="skip-link">
         Aller au contenu
       </a>
@@ -46,17 +37,6 @@ function SiteLayout() {
         </Suspense>
       </main>
       <SiteFooter />
-    </div>
-  );
-}
-
-function EditorLayout() {
-  const style = useThemeStyle();
-  return (
-    <div className="app is-editor" style={style}>
-      <Suspense fallback={<p className="container page-pad muted">Chargement de l’éditeur…</p>}>
-        <Outlet />
-      </Suspense>
     </div>
   );
 }
@@ -96,10 +76,8 @@ export default function App() {
         <Route path="parametres/:section" element={<OldSettings />} />
         <Route path="connexion" element={<LoginPage />} />
         <Route path="reinitialiser-mot-de-passe" element={<ResetPasswordPage />} />
-        <Route element={<EditorLayout />}>
-          <Route path="editeur/nouveau" element={<EditorPage />} />
-          <Route path="editeur/:id" element={<EditorPage />} />
-        </Route>
+        <Route path="editeur/nouveau" element={<EditorPage />} />
+        <Route path="editeur/:id" element={<EditorPage />} />
       </Routes>
     </Suspense>
   );

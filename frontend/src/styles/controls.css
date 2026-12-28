@@ -57,7 +57,8 @@
 
 /* ---------- Champs ---------- */
 .field { display: flex; flex-direction: column; gap: 6px; min-width: 0; margin: 0; padding: 0; border: 0; font-size: 15px; }
-.field > span:first-child, .field > legend { font-size: 14px; font-weight: 600; }
+.field > span:first-child, .field > legend { padding: 0; font-size: 14px; font-weight: 600; }
+.field > legend { margin-bottom: 6px; }
 .field > .field-hint { font-size: 13px; font-weight: 400; color: var(--muted); }
 .field input:not([type='checkbox'], [type='radio'], [type='range'], [type='color'], [type='file']),
 .field select, .field textarea, .select {

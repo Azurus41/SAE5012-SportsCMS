@@ -70,7 +70,7 @@ function ArticleView({ article, author, user, users, datasets, media, style }) {
   const usedDatasets = datasets.filter((d) => article.blocks.some((b) => b.type === 'chart' && b.datasetId === d.id));
 
   return (
-    <article className="article-page" style={style}>
+    <article className="article-page themed" style={style}>
       <ReadingProgress target={body} />
       <ManageBar article={article} author={author} user={user} />
 
