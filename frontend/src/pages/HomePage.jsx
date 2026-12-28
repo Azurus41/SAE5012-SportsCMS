@@ -35,7 +35,8 @@ export default function HomePage() {
 
   // Un visiteur peut cliquer sur « Écrire » : l'éditeur lui propose de se connecter.
   const canWrite = !user || can.createArticle(user);
-  const [footballArticle] = articlesOf('football');
+  // La démonstration montre les chiffres de stories.football : il lui faut un article qui utilise vraiment ce jeu de données.
+  const demoArticle = articlesOf('football').find((a) => a.blocks.some((b) => b.datasetId === stories.football?.dataset.id));
 
   return (
     <div className="home">
@@ -46,10 +47,10 @@ export default function HomePage() {
         articlesOf={articlesOf}
         canWrite={canWrite}
       />
-      {stories.football && <DataStory story={stories.football} article={footballArticle} />}
+      {stories.football && <DataStory story={stories.football} article={demoArticle} />}
       <TeamSheet />
       <LatestArticles articles={published.slice(0, 4)} />
-      <AuthorCall story={stories.football} article={footballArticle} canWrite={canWrite} />
+      <AuthorCall story={stories.football} article={demoArticle} canWrite={canWrite} />
     </div>
   );
 }

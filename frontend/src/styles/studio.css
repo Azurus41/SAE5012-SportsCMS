@@ -10,7 +10,7 @@
 .studio-account { display: flex; }
 .studio-account p span { color: #9aa0a8; font-size: 14px; }
 /* Petit écran : seulement les icônes à côté du logo ; « Écrire un article » est dans la page Articles. */
-@media (max-width: 999px) { .studio-write, .studio-account p { display: none; } .studio-account .label { position: absolute; clip-path: inset(50%); } }
+@media (max-width: 999px) { .studio-write, .studio-account p { display: none; } .studio-account .label { position: absolute; width: 1px; overflow: hidden; clip-path: inset(50%); } }
 .studio-main { flex: 1; min-width: 0; padding: 28px var(--gutter) 80px; }
 @media (min-width: 1000px) {
   .app.studio { flex-direction: row; }
