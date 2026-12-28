@@ -20,7 +20,7 @@ Identité : `direction-artistique.md`. Règle d'or : **la vitrine bouge, l'outil
 
 ## Choix de conception
 
-- **Styles** : `global.css` est découpé dans `src/styles/` (jetons, base, puis un fichier par zone).
+- **Styles** : `global.css` (supprimé) est découpé dans `src/styles/` (jetons, base, puis un fichier par zone).
 - **Jaquettes** : le « emplacement d'image » gris devient une jaquette aux couleurs du sport (terrain + objet arcade
   rendu une fois depuis les modèles 3D). Une vraie bannière la remplace si l'auteur en choisit une.
 - **Accueil** : fond craie, « Du tableau au récit » enrichi, nouvelle section « feuille de match » (qui fait quoi), pied de page.
@@ -34,10 +34,24 @@ Identité : `direction-artistique.md`. Règle d'or : **la vitrine bouge, l'outil
 ## Étapes
 
 - [x] Sauvegarde (`sauvegarde-accueil-3d`) et branche `refonte-front`
-- [ ] Système de design (jetons, base, icônes, jaquettes)
-- [ ] Accueil
-- [ ] En-tête, pied de page, articles, page article, auteurs, connexion
-- [ ] Studio
-- [ ] Éditeur
-- [ ] Contrôles : rôles, mobile, clavier, thèmes, mouvement réduit, tests, build
-- [ ] Documentation finale
+- [x] Système de design (jetons, base, icônes, jaquettes)
+- [x] Accueil
+- [x] En-tête, pied de page, articles, page article, auteurs, connexion
+- [x] Studio
+- [x] Éditeur
+- [x] Contrôles (détail ci-dessous)
+- [x] Documentation finale
+
+## Contrôles faits
+
+- 63 tests, build complet.
+- 16 adresses en 375, 820 et 1 280 px, en visiteur puis en administrateur : aucun débordement, aucune erreur.
+- Abonné : note, favori, commentaire, signalement ; administrateur : le signalement arrive dans le studio et se classe.
+- Éditeur : saisie, menu « / » au clavier, graphique, glisser-déposer, annuler, aperçu, refus de publier un article incomplet.
+- Thème sombre avec une autre police : pages publiques lisibles, studio inchangé.
+
+## Reste à vérifier
+
+- Avec le vrai back Symfony (seule l'API simulée a été utilisée) et sur un vrai téléphone.
+- Le mouvement réduit : prévu dans `base.css` et dans la 3D, pas testé avec le réglage du système.
+- Liens « Politique de confidentialité » et « Conditions d'utilisation » : pages encore à écrire.

@@ -57,8 +57,8 @@ svg .guide { stroke: var(--control); stroke-dasharray: 3 3; }
 .metric-value { font: 900 clamp(52px, 7vw, 76px)/.85 var(--font-display); }
 .metric-label { max-width: 24ch; font-size: 15px; }
 .metric-trend { font-size: 14px; font-weight: 600; }
-.metric-trend.up { color: var(--success); }
-.metric-trend.down { color: var(--danger); }
+.metric-trend.up { color: color-mix(in srgb, var(--success) 75%, var(--text)); }
+.metric-trend.down { color: color-mix(in srgb, var(--danger) 75%, var(--text)); }
 .data-table-wrap { overflow-x: auto; max-height: 360px; border: 1px solid var(--border); }
 .data-table { width: 100%; font-size: 14px; }
 .data-table caption { padding: 10px 12px; color: var(--muted); font-size: 13px; text-align: left; }

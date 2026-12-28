@@ -271,9 +271,9 @@ rendu arrêté hors écran, finesse réduite si l'appareil passe sous 45 images 
 **Budgets** : 60 images/s sur un portable moyen ; scène 3D en pause hors écran ; LCP < 2,5 s ;
 JavaScript d'animation maison < 15 Ko ; aucune vidéo de fond.
 
-**Fichiers concernés** : `frontend/src/styles/global.css` (jetons couleurs, typo, mouvement),
-`frontend/src/theme/themeFields.js` (nouvelles variables), `frontend/src/pages/HomePage.jsx`,
-`frontend/src/components/SportsOrbit.jsx`, `frontend/src/components/SiteChrome.jsx` (en-tête, transitions).
+**Où c'est dans le code** : `frontend/src/styles/` (jetons et styles par zone, voir son README),
+`frontend/src/home/` (accueil et 3D, voir son README), `frontend/src/components/SportCover.jsx` (jaquettes),
+`frontend/src/studio/` et `frontend/src/editor/` (l'outil, volontairement sans effets).
 
 ---
 

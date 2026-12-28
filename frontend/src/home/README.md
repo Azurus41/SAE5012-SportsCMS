@@ -1,11 +1,12 @@
 # Accueil
 
-Page montée dans `src/pages/HomePage.jsx`, sections dans l'ordre d'affichage :
+Page montée dans `src/pages/HomePage.jsx`, styles dans `styles/`, sections dans l'ordre d'affichage :
 
 | Fichier | Rôle |
 | --- | --- |
 | `SportsHero.jsx` | Choix du sport, puis sport ouvert. Contient `SportDial` (flèches), `SportDetails` (textes), `SportsStage` (3D) |
 | `DataStory.jsx` | Section fixe au défilement : tableau → graphique → article noté |
+| `TeamSheet.jsx` | Terrain : un poste par rôle du CMS, le ballon rejoint celui qu'on choisit |
 | `LatestArticles.jsx` | Dernières publications |
 | `AuthorCall.jsx` | Appel aux auteurs, avec `EditorDemo` |
 
@@ -27,5 +28,6 @@ Le seul shader écrit à la main est le contour, dans `toon.js` : Three.js n'en 
 ## Ajouter un sport
 
 1. `src/constants.js` (`SPORTS`) puis `sports.js` : couleurs et nom.
-2. `three/models/index.js` : l'objet. `three/strokes.js` : le terrain.
-3. Facultatif, `stories.js` : le jeu de données et ce qu'il raconte.
+2. `src/components/SportCover.jsx` : l'objet en image (`assets/sports/`) et les lignes du terrain des jaquettes.
+3. `three/models/index.js` : l'objet. `three/strokes.js` : le terrain.
+4. Facultatif, `stories.js` : le jeu de données et ce qu'il raconte.

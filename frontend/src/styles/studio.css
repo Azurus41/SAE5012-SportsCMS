@@ -1,23 +1,23 @@
 /* ---------- Studio : l'espace de travail. Pas d'effet de vitrine ici, tout est immédiat. ---------- */
-.studio-side { display: flex; flex-direction: column; gap: 16px; padding: 14px var(--gutter); background: var(--ink); color: var(--chalk); }
-.studio-side nav { display: flex; gap: 4px; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; }
+.studio-side { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 8px 16px; padding: 10px var(--gutter) 8px; background: var(--ink); color: var(--chalk); }
+.studio-side nav { grid-column: 1 / -1; grid-row: 2; display: flex; gap: 4px; margin-inline: calc(var(--gutter) * -1); padding-inline: var(--gutter); overflow-x: auto; scrollbar-width: none; }
 .studio-side nav a, .studio-account a, .studio-account button {
   display: flex; align-items: center; gap: 12px; min-height: 42px; padding: 0 12px; border: 0; border-radius: var(--radius); background: none;
   color: #b9bdc3; font-size: 15px; font-weight: 500; white-space: nowrap;
 }
 .studio-side nav a:hover, .studio-account :is(a, button):hover { background: #1b1f25; color: var(--chalk); }
 .studio-side nav a.active { background: #262b33; color: var(--signal); }
-.studio-write { align-self: flex-start; }
-.studio-account { display: flex; flex-wrap: wrap; align-items: center; gap: 4px; }
-.studio-account p { flex: 1; min-width: 100%; }
-.studio-account p span { margin-left: 8px; color: #9aa0a8; font-size: 14px; }
+.studio-account { display: flex; }
+.studio-account p span { color: #9aa0a8; font-size: 14px; }
+/* Petit écran : seulement les icônes à côté du logo ; « Écrire un article » est dans la page Articles. */
+@media (max-width: 999px) { .studio-write, .studio-account p { display: none; } .studio-account .label { position: absolute; clip-path: inset(50%); } }
 .studio-main { flex: 1; min-width: 0; padding: 28px var(--gutter) 80px; }
 @media (min-width: 1000px) {
   .app.studio { flex-direction: row; }
-  .studio-side { position: sticky; top: 0; width: 248px; height: 100vh; flex: none; gap: 28px; padding: 24px 16px 16px; overflow-y: auto; }
+  .studio-head .is-doubled { display: none; }
+  .studio-side { display: flex; flex-direction: column; align-items: stretch; position: sticky; top: 0; width: 248px; height: 100vh; flex: none; gap: 28px; padding: 24px 16px 16px; overflow-y: auto; }
   .studio-side .identity { padding-left: 12px; }
   .studio-side nav { flex-direction: column; margin: 0; padding: 0; overflow: visible; }
-  .studio-write { align-self: stretch; }
   .studio-account { flex-direction: column; align-items: stretch; gap: 0; margin-top: auto; padding-top: 16px; border-top: 1px solid #2b3037; }
   .studio-account p { flex: none; padding: 0 12px 8px; }
   .studio-account p span { display: block; margin: 0; }

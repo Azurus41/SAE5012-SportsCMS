@@ -55,10 +55,10 @@ export default function StudioLayout() {
             <span>{ROLES[user.role]}</span>
           </p>
           <Link to="/">
-            <Icon name="external" /> Voir le site
+            <Icon name="external" /> <span className="label">Voir le site</span>
           </Link>
           <button type="button" onClick={signOut}>
-            <Icon name="log-out" /> Se déconnecter
+            <Icon name="log-out" /> <span className="label">Se déconnecter</span>
           </button>
         </div>
       </aside>

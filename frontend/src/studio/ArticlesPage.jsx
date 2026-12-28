@@ -40,7 +40,7 @@ export default function ArticlesPage() {
   return (
     <>
       <PageHead title="Articles" text={user.role === 'author' ? 'Vos brouillons et vos articles publiés.' : 'Tous les articles de la rédaction.'}>
-        <Link className="btn btn-primary" to="/editeur/nouveau">
+        <Link className="btn btn-primary is-doubled" to="/editeur/nouveau">
           Écrire un article
         </Link>
       </PageHead>

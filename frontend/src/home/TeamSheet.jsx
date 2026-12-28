@@ -65,7 +65,6 @@ function Lines() {
     <svg className="pitch-lines-svg" viewBox="0 0 640 365" preserveAspectRatio="none" aria-hidden="true">
       <path vectorEffect="non-scaling-stroke" d="M1 1H639V364H1Z" />
       <path vectorEffect="non-scaling-stroke" d="M320 1V364" />
-      <path vectorEffect="non-scaling-stroke" d="M320 120a62 62 0 1 1-.1 0Z" />
       <path vectorEffect="non-scaling-stroke" d="M1 80H100V285H1M639 80H540V285H639" />
     </svg>
   );

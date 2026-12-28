@@ -144,7 +144,9 @@ details.settings-section > * + * { margin-top: 10px; }
   .editor-actions .btn { flex: 1; padding-inline: 8px; }
   .save-state { font-size: 13px; }
   .format-toolbar { justify-content: flex-start; overflow-x: auto; }
-  .format-toolbar hr { flex: none; margin-inline: 4px; }
+  .format-toolbar > * { flex: none; }
+  .format-toolbar hr { margin-inline: 4px; }
+  .format-toolbar .for-settings { position: sticky; right: -12px; background: var(--page-bg); }
   .sheet { padding: 24px 20px 0; }
   .editable-block { margin-inline: -12px; padding-inline: 12px; }
   .block-handle { display: none; }
