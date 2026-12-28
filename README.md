@@ -31,7 +31,7 @@ Un compte de test existe pour chaque rôle (abonné, auteur, éditeur, designer,
 administrateur) ; les identifiants sont dans [`docs/comptes-de-test.md`](docs/comptes-de-test.md).
 Sans connexion, on navigue en **visiteur**. Le site ne contient que les empreintes PBKDF2 des mots de passe ;
 `node scripts/create-test-accounts.mjs` régénère tous les comptes. Un administrateur peut remettre la démo
-à zéro depuis Paramètres.
+à zéro depuis le studio (vue d'ensemble).
 
 ## Version en ligne
 
@@ -146,18 +146,20 @@ Publication à la main (sans GitHub Actions) : `docker login`, puis `docker comp
 
 ## Fonctionnalités du front
 
-- **Accueil** : objets de sport en 3D (three.js / WebGL) en orbite autour du bouton « Créer un article » ;
-  chacun s'anime au survol (ballon dans le but, panier, rebond, médaille) et mène aux articles de son sport.
-- **Articles** : recherche (Ctrl+K), filtres sport / sujet / date / temps de lecture, tri, pagination ;
-  vue de modération pour l'administrateur (signalements, auteurs bannis, articles supprimés).
+- **Accueil** : objets de sport en 3D (three.js / WebGL) que l'on fait défiler ; chacun s'ouvre sur ses données et ses
+  articles. Ensuite : le trajet d'un tableau jusqu'à l'article, les rôles du CMS sur un terrain, les derniers articles.
+- **Articles** : choix du sport, recherche (Ctrl+K), filtres sujet / date / temps de lecture / favoris, tri, pagination.
+  Les filtres sont dans l'adresse, donc partageables.
 - **Page article** : blocs titre / texte / image / citation / graphique, sommaire suivi au défilement,
   note de 0 à 5 étoiles par bloc, commentaires, favoris, partage, signalement, sources des données.
 - **Visualisations interactives** : barres, camembert, courbe, nuage de points, histogramme, chiffres clés
   (dernière valeur, moyenne, médiane, écart-type…), classement, face-à-face (le lecteur choisit les deux
   protagonistes), heatmap sur terrain. Infobulles, légendes cliquables, tri, nombre de classes réglable,
   tableau des données pour l'accessibilité.
-- **Éditeur** (maquette « Article editor ») : blocs, annuler / rétablir, gras / italique / lien / liste,
-  bannière, médiathèque partagée, choix du jeu de données, du type de graphique, des variables
+- **Studio** (`/studio`) : l'espace de travail, avec un menu selon le rôle. Vue d'ensemble (brouillons, signalements,
+  notes des lecteurs), articles, médiathèque, jeux de données, thème, comptes (rôles, bannissement).
+- **Éditeur** : la feuille ressemble à l'article publié. Blocs à insérer entre deux autres et à déplacer (souris ou flèches),
+  annuler / rétablir, gras / italique / lien / liste, liste « Prêt à publier », couverture, médiathèque partagée, choix du jeu de données, du type de graphique, des variables
   (les variables incompatibles sont désactivées) et des couleurs, aperçu, apparence propre à l'article.
 - **Fournisseur de données** : dépôt d'un CSV, d'un lien CSV/JSON ou d'une API (ex. TheSportsDB),
   aperçu en tableau, problèmes détectés (séparateur, lignes incomplètes), type de chaque variable.

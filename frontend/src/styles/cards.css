@@ -1,0 +1,37 @@
+/* ---------- Jaquette d'article (components/SportCover.jsx) ---------- */
+.cover { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: var(--radius); background: var(--sport-surface); color: var(--sport-text); container-type: size; }
+.cover-field { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .5; rotate: var(--field-turn); scale: 1.25; }
+.cover-object { position: absolute; left: var(--x); top: var(--y); width: min(var(--size) * 1cqmax, var(--size) * 1.5cqmin); max-width: none; translate: -50% -50%; rotate: var(--turn); transition: rotate .6s var(--ease-out), translate .6s var(--ease-out); }
+.cover > .cover-photo { display: block; width: 100%; height: 100%; object-fit: cover; transition: scale .7s var(--ease-out); }
+/* Au survol d'une carte, l'objet roule un peu. */
+a:hover .cover-object, .article-card:hover .cover-object { translate: -42% -50%; rotate: calc(var(--turn) + 32deg); }
+.article-card:hover .cover-photo { scale: 1.04; }
+
+/* ---------- Carte d'article ---------- */
+.card-grid { display: grid; gap: 48px 28px; }
+@media (min-width: 640px) { .card-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 1024px) { .card-grid { grid-template-columns: repeat(3, 1fr); gap: 64px 36px; } }
+.article-card { position: relative; display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.card-copy { display: flex; flex-direction: column; gap: 10px; }
+.card-kicker { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 14px; }
+.card-kicker b { font-weight: 600; }
+.card-title { font: 700 30px/1.02 var(--font-display); color: var(--title-color); text-wrap: balance; }
+.card-title a:hover { color: inherit; }
+/* Toute la carte est cliquable, sans imbriquer de liens. */
+.card-title a::after { content: ''; position: absolute; inset: 0; }
+.card-title a:focus-visible { outline: 0; }
+.card-title a:focus-visible::after { outline: 3px solid var(--accent); outline-offset: 6px; border-radius: var(--radius); }
+.card-title span { background: linear-gradient(currentColor, currentColor) 0 100% / 0 2px no-repeat; transition: background-size .4s var(--ease-out); }
+.article-card:hover .card-title span { background-size: 100% 2px; }
+.card-summary { color: var(--muted); font-size: 15px; }
+.byline { font-size: 14px; }
+.byline span { color: var(--muted); }
+
+/* Premier article de la liste : image et texte côte à côte. */
+.article-card.is-featured .card-title { font-size: clamp(36px, 5vw, 68px); font-weight: 900; line-height: .96; text-transform: uppercase; }
+.article-card.is-featured .card-summary { max-width: 46ch; font-size: 18px; }
+@media (min-width: 900px) {
+  .article-card.is-featured { display: grid; grid-template-columns: 1.35fr 1fr; gap: 48px; align-items: center; }
+  .article-card.is-featured .cover { aspect-ratio: 16 / 10; }
+  .article-card.is-featured .card-copy { gap: 18px; }
+}

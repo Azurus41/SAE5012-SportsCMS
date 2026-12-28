@@ -175,5 +175,5 @@ jamais dans le dépôt. La vérification est faite deux fois : à l'enregistreme
 | PUT | `/themes` | designer, admin | `{ scope: 'site'|'page'|'article', target, values }` |
 
 Paramètres de thème (`values`) : `accent`, `accentSoft`, `pageBg`, `text`, `headerBg`, `headerText`,
-`titleColor`, `titleSize`, `headingColor`, `bodySize`, `blockBg`, `blockBorder`, `radius`, `font`
-(voir `frontend/src/theme/themeFields.js`).
+`titleColor`, `titleSize`, `headingColor`, `bodySize`, `blockBg`, `blockBorder`, `radius`, `font`,
+`displayFont` (voir `frontend/src/theme/themeFields.js`).

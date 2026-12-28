@@ -1,0 +1,21 @@
+/* ---------- La rédaction ---------- */
+.authors { display: flex; flex-direction: column; gap: 56px; padding-block: 40px 120px; }
+.authors-head { display: flex; flex-direction: column; gap: 20px; }
+.author-list, .author-articles { margin: 0; padding: 0; list-style: none; }
+.author-row { display: grid; gap: 24px; padding-block: 32px; border-top: 2px solid var(--text); }
+.author-name h2 { font: 900 clamp(40px, 5vw, 64px)/.9 var(--font-display); text-transform: uppercase; }
+.author-name p { margin-top: 10px; }
+.author-articles { display: grid; gap: 20px; }
+.author-articles a { display: grid; grid-template-columns: 96px 1fr; gap: 16px; align-items: center; }
+.author-articles a:hover { color: inherit; }
+.author-articles a:hover strong { text-decoration: underline; text-underline-offset: 4px; }
+.author-articles .cover { aspect-ratio: 1; }
+.author-articles strong { display: block; font: 700 24px/1.05 var(--font-display); text-wrap: balance; }
+.author-articles span span { display: block; margin-top: 4px; font-size: 14px; }
+.join { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 24px; padding: 36px; border-radius: var(--radius); background: var(--signal); color: var(--ink); --text: var(--ink); --page-bg: var(--chalk); }
+.join p { font: 900 clamp(32px, 4vw, 52px)/.96 var(--font-display); text-transform: uppercase; }
+@media (min-width: 900px) {
+  .authors { padding-top: 64px; }
+  .author-row { grid-template-columns: 1fr 1.6fr; gap: 48px; padding-block: 40px; }
+  .author-articles { grid-template-columns: 1fr 1fr; gap: 32px; align-items: start; }
+}

@@ -1,0 +1,54 @@
+/* ---------- En-tête ---------- */
+.site-header { position: relative; z-index: 20; background: var(--header-bg); color: var(--header-text); }
+.site-header-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; min-height: var(--header-height); }
+.identity { display: inline-flex; align-items: center; gap: 10px; color: inherit; }
+.identity:hover { color: inherit; }
+.brand-mark { display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex: none; width: 28px; height: 28px; border-radius: 3px; background: var(--accent); }
+.brand-mark i { width: 3px; height: 14px; background: #fff; transition: height .25s var(--ease-snap); }
+.identity:hover .brand-mark i:nth-child(1) { height: 8px; }
+.identity:hover .brand-mark i:nth-child(3) { height: 19px; }
+.wordmark { font-size: 23px; font-weight: 700; letter-spacing: -.02em; }
+.menu-toggle { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; margin-right: -10px; padding: 0; border: 0; background: none; color: inherit; }
+.header-menu { display: none; flex-direction: column; gap: 20px; width: 100%; padding: 8px 0 28px; }
+.header-menu.is-open { display: flex; }
+.menu { display: flex; flex-direction: column; }
+.menu a { padding: 12px 0; border-bottom: 1px solid color-mix(in srgb, var(--header-text) 18%, transparent); color: var(--header-text); font: 700 28px/1 var(--font-display); }
+.account-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 14px; }
+.header-login { border-color: color-mix(in srgb, var(--header-text) 45%, transparent); color: var(--header-text); }
+.header-login:hover { border-color: var(--header-text); color: var(--header-text); }
+.account { position: relative; }
+.account-button { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0; border: 0; background: none; color: var(--header-text); font-size: 15px; font-weight: 500; }
+.account-button .avatar { background: var(--accent); color: #fff; }
+.account-menu {
+  position: absolute; left: 0; top: calc(100% + 8px); z-index: 50; display: flex; flex-direction: column; width: 270px; padding: 8px;
+  border: 1.5px solid var(--ink); border-radius: calc(var(--radius) + 2px); background: var(--surface); color: var(--text); box-shadow: 0 16px 40px rgb(13 15 18 / .22);
+}
+.account-who { display: flex; flex-direction: column; gap: 2px; margin-bottom: 6px; padding: 8px 10px 12px; border-bottom: 1px solid var(--border); }
+.account-who small { overflow: hidden; color: var(--muted); font-size: 13px; text-overflow: ellipsis; }
+.account-menu :is(button, a) { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 10px; border: 0; border-radius: var(--radius); background: none; font-size: 15px; text-align: left; }
+.account-menu :is(button, a):hover { background: var(--surface-alt); color: var(--text); }
+@media (min-width: 960px) {
+  .site-header-inner { flex-wrap: nowrap; }
+  .menu-toggle { display: none; }
+  .header-menu { display: flex; flex: 1; flex-direction: row; align-items: center; justify-content: space-between; width: auto; padding: 0 0 0 56px; }
+  .menu { flex-direction: row; gap: 32px; }
+  .menu a { position: relative; padding: 8px 0; border: 0; font: 500 15px/1.4 var(--font-body); }
+  /* Le trait se trace de gauche à droite (M01). */
+  .menu a::after { content: ''; position: absolute; inset: auto 0 2px; height: 2px; background: currentColor; scale: 0 1; transform-origin: left; transition: scale .25s var(--ease-out); }
+  .menu a:is(:hover, .active) { color: var(--header-text); }
+  .menu a:is(:hover, .active)::after { scale: 1 1; }
+  .account-actions { flex-wrap: nowrap; gap: 20px; }
+  .account-menu { left: auto; right: 0; }
+}
+
+/* ---------- Pied de page ---------- */
+.site-footer { overflow: hidden; padding-top: 56px; }
+.footer-top { display: flex; flex-direction: column; gap: 28px; }
+.footer-top > p { max-width: 34ch; font: 700 26px/1.1 var(--font-display); }
+.footer-links { display: flex; flex-wrap: wrap; gap: 10px 28px; font-size: 15px; }
+.footer-links a:hover, .legal a:hover { color: var(--signal); }
+/* Le nom du site, coupé par le bas de la page comme une inscription de tribune. */
+.footer-name { margin: 40px 0 -0.13em; font: 900 23.4vw/.76 var(--font-display); text-align: center; text-transform: uppercase; white-space: nowrap; color: #1d2127; user-select: none; }
+.legal { display: flex; flex-direction: column; gap: 8px; margin-top: 40px; padding-top: 20px; border-top: 1px solid var(--border); color: var(--muted); font-size: 14px; }
+.legal p:last-child { display: flex; gap: 20px; }
+@media (min-width: 768px) { .footer-top, .legal { flex-direction: row; align-items: flex-start; justify-content: space-between; } }

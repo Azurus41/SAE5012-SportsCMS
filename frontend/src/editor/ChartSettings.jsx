@@ -2,8 +2,10 @@ import { useEffect, useState } from 'react';
 import { AGGREGATES, CHART_TYPES, KIND_LABELS, availableChartTypes, validateChart } from '../data/chartRules.js';
 import { loadDataset } from '../data/datasetLoader.js';
 import { PALETTE } from '../charts/common.jsx';
+import { autoFields } from './autoFields.js';
+import ChartTypePicker from './ChartTypePicker.jsx';
 
-const DEFAULT_HEX = ['#2458e8', '#e2723b', '#1f9d6b', '#8a4fd8', '#d64545', '#1c8fbf', '#b98a00', '#72777e'];
+const DEFAULT_HEX = ['#1f4bff', '#e2723b', '#1f9d6b', '#8a4fd8', '#d64545', '#1c8fbf', '#b98a00', '#72777e'];
 
 // Panneau « Bloc » de l'éditeur pour une visualisation : jeu de données, type, variables, couleurs.
 // Les variables incompatibles avec le type choisi sont désactivées (ex. pas de variable numérique en légende de camembert).
@@ -39,7 +41,7 @@ export default function ChartSettings({ block, datasets, onChange }) {
       <label className="field">
         <span>Jeu de données</span>
         <select value={block.datasetId || ''} onChange={(e) => changeDataset(e.target.value)}>
-          <option value="">— Choisir —</option>
+          <option value="">Choisir</option>
           {datasets.map((d) => (
             <option key={d.id} value={d.id}>
               {d.name}
@@ -48,17 +50,7 @@ export default function ChartSettings({ block, datasets, onChange }) {
         </select>
       </label>
 
-      <label className="field">
-        <span>Type de visualisation</span>
-        <select value={block.chartType || ''} onChange={(e) => changeType(e.target.value)} disabled={!dataset}>
-          {Object.entries(CHART_TYPES).map(([key, t]) => (
-            <option key={key} value={key} disabled={!allowed.includes(key)}>
-              {t.label}
-              {!allowed.includes(key) ? ' (variables incompatibles)' : ''}
-            </option>
-          ))}
-        </select>
-      </label>
+      {dataset && <ChartTypePicker value={block.chartType} allowed={allowed} onChange={changeType} />}
 
       {dataset &&
         type?.fields.map((field) =>
@@ -87,10 +79,10 @@ export default function ChartSettings({ block, datasets, onChange }) {
             <label className="field" key={field.key}>
               <span>
                 {field.label}
-                {field.hint && <small className="muted"> · {field.hint}</small>}
+                {field.hint && <small className="muted"> ({field.hint})</small>}
               </span>
               <select value={block[field.key] || ''} onChange={(e) => set({ [field.key]: e.target.value || null, colors: {} })}>
-                <option value="">{field.required ? '— Choisir —' : '— Aucune —'}</option>
+                <option value="">{field.required ? 'Choisir' : 'Aucune'}</option>
                 {dataset.variables.map((v) => (
                   <option key={v.name} value={v.name} disabled={!field.kinds.includes(v.kind)}>
                     {v.name} ({KIND_LABELS[v.kind]})
@@ -163,7 +155,7 @@ export default function ChartSettings({ block, datasets, onChange }) {
               value={block.filter?.column || ''}
               onChange={(e) => set({ filter: e.target.value ? { column: e.target.value, value: '' } : null })}
             >
-              <option value="">— Aucun filtre —</option>
+              <option value="">Aucun filtre</option>
               {dataset.variables
                 .filter((v) => v.kind === 'categorical')
                 .map((v) => (
@@ -219,7 +211,7 @@ export default function ChartSettings({ block, datasets, onChange }) {
               onChange={(c) => set({ colors: { ...block.colors, [key]: c } })}
             />
           ))}
-          <button type="button" className="link-button small" onClick={() => set({ colors: {} })}>
+          <button type="button" className="link-button" onClick={() => set({ colors: {} })}>
             Couleurs par défaut
           </button>
         </fieldset>
@@ -256,9 +248,9 @@ function FilterValue({ block, dataset, onChange }) {
   }, [dataset, block.filter?.column]);
   return (
     <label className="field">
-      <span>valeur</span>
+      <span>Valeur</span>
       <select value={block.filter.value || ''} onChange={(e) => onChange(e.target.value)}>
-        <option value="">— Toutes —</option>
+        <option value="">Toutes</option>
         {values.map((v) => (
           <option key={v} value={v}>
             {v}
@@ -291,32 +283,4 @@ function useCategories(block, dataset) {
     };
   }, [dataset, column, block.filter?.column, block.filter?.value]);
   return cats;
-}
-
-// Pré-remplit des variables compatibles quand on change de jeu de données ou de type.
-export function autoFields(chartType, dataset) {
-  if (!dataset || !chartType) return {};
-  const cat = dataset.variables.filter((v) => v.kind === 'categorical').map((v) => v.name);
-  const num = dataset.variables.filter((v) => v.kind === 'numeric').map((v) => v.name);
-  switch (chartType) {
-    case 'bar':
-    case 'pie':
-      return { x: cat[0] || null, y: num[0] || null, aggregate: 'sum', series: undefined, color: undefined };
-    case 'line':
-      return { x: cat[0] || num[0] || null, series: num.slice(0, 1), y: undefined, color: undefined };
-    case 'scatter':
-      return { x: num[0] || null, y: num[1] || null, color: cat[0] || null, series: undefined };
-    case 'histogram':
-      return { x: num[0] || null, bins: 10, y: undefined, series: undefined, color: undefined };
-    case 'kpi':
-      return { series: num.slice(0, 3), aggregate: 'last', x: undefined, y: undefined, color: undefined };
-    case 'ranking':
-      return { x: cat[0] || null, y: num[0] || null, series: num.slice(1, 3), aggregate: 'sum', color: undefined };
-    case 'versus':
-      return { x: cat[0] || null, series: num.slice(0, 4), aggregate: 'mean', y: undefined, color: undefined, left: undefined, right: undefined };
-    case 'heatmap':
-      return { x: num[0] || null, y: num[1] || null, value: undefined, series: undefined, color: undefined };
-    default:
-      return {};
-  }
 }

@@ -1,0 +1,49 @@
+/* Jetons de la palette « Projecteurs » (direction-artistique.md), surchargeables par les thèmes. */
+:root {
+  --ink: #0d0f12;
+  --chalk: #f3f1ea;
+  --surface: #fbfaf6;
+  --accent: #1f4bff;
+  --signal: #c6f432; /* uniquement sur fond sombre */
+  --muted: #5a5e66;
+  --border: rgb(13 15 18 / 0.16);
+  --font-display: 'Big Shoulders Display', Impact, 'Arial Narrow', sans-serif;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-data: 'JetBrains Mono', ui-monospace, monospace;
+  --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --gutter: 20px;
+}
+@media (min-width: 900px) { :root { --gutter: 48px; } }
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--chalk); color: var(--ink); font: 400 16px/1.55 var(--font-body); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+ul, ol { list-style: none; }
+a { color: inherit; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
+h2 { font: 900 clamp(48px, 6.5vw, 96px)/0.9 var(--font-display); text-transform: uppercase; text-wrap: balance; }
+h3 { font: 700 28px/1.05 var(--font-display); text-wrap: balance; }
+
+.wrap { width: 100%; max-width: 1440px; margin-inline: auto; padding-inline: var(--gutter); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* Bouton : au survol il se soulève et son ombre claque (animation M02). */
+.button {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 46px; padding: 0 20px;
+  border: 1.5px solid currentColor; border-radius: 4px; background: transparent;
+  font-weight: 600; font-size: 15px; text-decoration: none; white-space: nowrap; cursor: pointer;
+  transition: transform 0.2s var(--ease-out), box-shadow 0.2s var(--ease-out);
+}
+.button:hover { transform: translate(-3px, -3px); box-shadow: 5px 5px 0 currentColor; }
+.button:active { transform: none; box-shadow: none; transition-duration: 0.08s; }
+.button.is-signal { background: var(--signal); border-color: var(--signal); color: var(--ink); }
+.button.is-signal:hover { box-shadow: 5px 5px 0 var(--chalk); }
+.plain-link { padding: 12px 0; border: 0; background: none; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; cursor: pointer; }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; transition-duration: 0.01ms !important; transition-delay: 0s !important; }
+}

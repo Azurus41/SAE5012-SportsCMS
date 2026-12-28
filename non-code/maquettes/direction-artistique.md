@@ -218,7 +218,26 @@ C'est la seule « lumière » du site : elle donne l'effet projecteur sans alour
 | **Appel aux auteurs** | fond bleu, à gauche « Racontez votre sport », à droite **un aperçu de l'éditeur qui se compose tout seul** (un bloc titre, un bloc texte, un graphique qui glisse en place, le bouton Publier qui se valide) | la démonstration se joue une fois à l'affichage, rejouable ; c'est elle qui donne envie d'écrire en montrant une interface pro | M02, M03 |
 | Pied de page | le mot TOUCHLINE en contour géant | se remplit de bleu de gauche à droite quand on arrive en bas (une fois) | M01 |
 
----
+### 6.6 Version intégrée : « la passe »
+
+Code : `frontend/src/home/` (voir son README). Elle remplace 6.1 à 6.4. La roue de la maquette
+`accueil-roue-des-sports.html` a été abandonnée : un seul objet au centre se lit mieux et tient sur mobile.
+
+**Style arcade** : couleurs en aplat, ombre en trois paliers, contour épais (craie sur la nuit, encre sur la couleur
+du sport), coutures épaisses, écrasement à l'atterrissage. Aucune image ni modèle à télécharger.
+
+| Réf. | Nom | Ce qui se passe |
+| --- | --- | --- |
+| **M10** | **La passe** | un sport au centre, ses voisins coupés par les bords de l'écran. On glisse, on clique un voisin, une flèche ou ← → : les ballons roulent vraiment (rotation = distance parcourue), rebondissent, s'écrasent à l'arrivée ; la médaille se balance. Le nom géant glisse dans le même sens |
+| **M11** | **Les projecteurs s'allument** | ouvrir un sport : sa couleur s'étend en cercle sur la page (800 ms), les voisins s'effacent, les informations montent |
+| **M12** | **L'objet joue ses données** | football : le ballon rebondit sur les barres ; tennis : l'impact projette les points du nuage ; athlétisme : la médaille trace la courbe ; basket : panier, puis barres vides « Vos données ici » |
+
+Références : [Dreiraum](https://dreiraum.studio) (un objet, compteur « 01 / 04 » et deux flèches),
+Codrops, « 3D Infinite Carousel with Reactive Background Gradients » (piste sans fin, fond qui réagit).
+
+**Fluidité** : Three.js chargé après le texte, ballons peints par tranches de 8 ms, scènes préparées d'avance,
+rendu arrêté hors écran, finesse réduite si l'appareil passe sous 45 images par seconde.
+**Mouvement réduit** : pas de roulement ni de rebond, la scène affiche directement son état final.
 
 ## 7. Micro-interactions du site
 
@@ -252,9 +271,9 @@ C'est la seule « lumière » du site : elle donne l'effet projecteur sans alour
 **Budgets** : 60 images/s sur un portable moyen ; scène 3D en pause hors écran ; LCP < 2,5 s ;
 JavaScript d'animation maison < 15 Ko ; aucune vidéo de fond.
 
-**Fichiers concernés** : `frontend/src/styles/global.css` (jetons couleurs, typo, mouvement),
-`frontend/src/theme/themeFields.js` (nouvelles variables), `frontend/src/pages/HomePage.jsx`,
-`frontend/src/components/SportsOrbit.jsx`, `frontend/src/components/SiteChrome.jsx` (en-tête, transitions).
+**Où c'est dans le code** : `frontend/src/styles/` (jetons et styles par zone, voir son README),
+`frontend/src/home/` (accueil et 3D, voir son README), `frontend/src/components/SportCover.jsx` (jaquettes),
+`frontend/src/studio/` et `frontend/src/editor/` (l'outil, volontairement sans effets).
 
 ---
 

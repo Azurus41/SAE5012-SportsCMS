@@ -1,0 +1,36 @@
+/* ---------- La feuille de match : qui fait quoi dans le CMS ---------- */
+.team { padding-block: 120px; background: var(--ink); color: var(--chalk); overflow: hidden; }
+.team .container { display: grid; grid-template-columns: 1fr 1.35fr; gap: 72px; align-items: center; }
+.team-role { min-height: 190px; margin-top: 40px; }
+.team-role h3 { font: 700 40px/1 var(--font-display); color: var(--signal); }
+.team-role p { max-width: 38ch; margin-top: 12px; font-size: 18px; }
+.team-role small { display: block; margin-top: 14px; color: #9aa0a8; font-size: 15px; }
+.team :focus-visible { outline-color: var(--signal); }
+
+/* Le terrain. Chaque poste est placé par --x (profondeur) et --y (largeur), en % : le téléphone les échange
+   pour présenter le terrain debout. */
+.pitch { position: relative; aspect-ratio: 16 / 11; container-type: size; }
+/* Le rond central est à part : il doit rester rond quand les lignes s'étirent. */
+.pitch::before { content: ''; position: absolute; left: 50%; top: 41.5%; width: 20%; aspect-ratio: 1; border: 2px solid #39404a; border-radius: 50%; translate: -50% -50%; scale: 0; transition: scale .8s .3s var(--ease-out); }
+.pitch.is-seen::before { scale: 1; }
+.pitch-lines-svg { position: absolute; inset: 0 0 17%; width: 100%; height: 83%; fill: none; stroke: #39404a; stroke-width: 2; }
+/* Le terrain se trace de gauche à droite à l'arrivée sur la section. */
+.pitch-lines-svg { clip-path: inset(0 100% 0 0); transition: clip-path 1.2s var(--ease-out); }
+.is-seen .pitch-lines-svg { clip-path: inset(0); }
+.pitch-post { position: absolute; left: var(--x); top: var(--y); display: grid; justify-items: center; gap: 8px; padding: 0; border: 0; background: none; color: inherit; translate: -50% -22px; font-size: 15px; font-weight: 600; white-space: nowrap; }
+.pitch-post i { width: 44px; height: 44px; border: 3px solid var(--chalk); border-radius: 50%; background: var(--ink); transition: background-color .25s, border-color .25s, scale .25s var(--ease-snap); }
+.pitch-post:hover i { scale: 1.12; }
+.pitch-post[aria-pressed='true'] { color: var(--signal); }
+.pitch-post[aria-pressed='true'] i { border-color: var(--signal); }
+/* Le ballon passe de poste en poste. */
+.pitch-ball { position: absolute; left: var(--x); top: var(--y); width: 62px; translate: -50% -31px; rotate: var(--spin); pointer-events: none; transition: left .55s var(--ease-in-out), top .55s var(--ease-in-out), rotate .55s var(--ease-in-out); }
+
+@media (max-width: 899px) {
+  .team { padding-block: 80px; }
+  .team .container { grid-template-columns: 1fr; gap: 32px; }
+  .team-role { min-height: 210px; margin-top: 28px; }
+  .pitch { aspect-ratio: 11 / 15; }
+  .pitch::before { top: 42%; width: 30%; }
+  .pitch-lines-svg { inset: 42% auto auto 50%; width: 84cqh; max-width: none; height: 100cqw; translate: -50% -50%; rotate: 90deg; }
+  .pitch-post, .pitch-ball { left: var(--y-narrow); top: var(--x-narrow); }
+}

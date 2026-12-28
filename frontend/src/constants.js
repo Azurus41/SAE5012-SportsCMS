@@ -1,7 +1,3 @@
-import fieldFootball from './assets/figma/field-football.svg';
-import fieldBasketball from './assets/figma/field-basketball.svg';
-import fieldTrack from './assets/figma/field-track.svg';
-
 export const SPORTS = {
   football: 'Football',
   basketball: 'Basket-ball',
@@ -13,14 +9,6 @@ export const TOPICS = {
   tactique: 'Tactique & stratégie',
   performance: 'Performance',
   culture: 'Culture & opinion',
-};
-
-// Schémas de terrain de la maquette (le tennis reprend le schéma du basket, comme dans Figma).
-export const FIELD_BY_SPORT = {
-  football: fieldFootball,
-  basketball: fieldBasketball,
-  athletisme: fieldTrack,
-  tennis: fieldBasketball,
 };
 
 export const ARTICLE_TYPES = {

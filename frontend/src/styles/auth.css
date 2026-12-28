@@ -1,0 +1,26 @@
+/* ---------- Connexion, création de compte, mot de passe ---------- */
+.login-screen { min-height: 100vh; display: grid; }
+.login-panel { display: flex; flex-direction: column; justify-content: space-between; gap: 48px; min-height: 100vh; padding: 28px var(--gutter); }
+.login-form { display: flex; flex-direction: column; gap: 20px; width: 100%; max-width: 440px; }
+.login-title { display: flex; flex-direction: column; gap: 12px; margin-bottom: 8px; }
+.login-title h1 { font: 900 clamp(48px, 6vw, 72px)/.95 var(--font-display); color: var(--title-color); text-transform: uppercase; text-wrap: balance; }
+.login-field { display: flex; flex-direction: column; gap: 7px; font-size: 15px; font-weight: 600; }
+.login-field input { height: 50px; padding: 0 14px; border: 1.5px solid var(--control); border-radius: var(--radius); background: var(--surface); font-size: 16px; font-weight: 400; }
+.login-field input:focus-visible { outline: 3px solid color-mix(in srgb, var(--accent) 35%, transparent); outline-offset: 0; border-color: var(--accent); }
+.login-field input::placeholder { color: var(--control); }
+.login-help { display: flex; justify-content: flex-end; }
+.login-form a:not(.btn) { color: var(--accent); }
+.login-back { align-self: flex-start; font-size: 15px; font-weight: 600; text-decoration: underline; text-underline-offset: 4px; }
+.login-visual { display: none; }
+@media (min-width: 960px) {
+  .login-screen { grid-template-columns: 1fr 1fr; }
+  .login-panel { padding: 36px 80px; }
+  .login-visual { position: sticky; top: 0; display: block; height: 100vh; overflow: hidden; container-type: size; }
+  .login-visual p { position: absolute; inset: 6% 0 auto; font: 900 31cqw/.86 var(--font-display); text-align: center; text-transform: uppercase; color: var(--signal); }
+  .login-visual img { position: absolute; max-width: none; animation: drop-in .9s var(--ease-snap) backwards; }
+  .login-visual .is-basketball { width: 62cqmin; left: -9cqw; bottom: -9cqh; }
+  .login-visual .is-football { width: 56cqmin; right: -5cqw; bottom: -13cqh; animation-delay: .1s; }
+  .login-visual .is-tennis { width: 34cqmin; left: 41cqw; bottom: 15cqh; animation-delay: .2s; }
+  .login-visual .is-athletisme { width: 40cqmin; right: 6cqw; bottom: 32cqh; rotate: 14deg; animation-delay: .3s; }
+}
+@keyframes drop-in { from { translate: 0 -120vh; rotate: -160deg; } }
