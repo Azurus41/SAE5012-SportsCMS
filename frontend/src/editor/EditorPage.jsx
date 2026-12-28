@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import api, { mutate, useApi } from '../api/index.js';
 import { slugify } from '../api/mockApi.js';
 import { ROLES } from '../api/seed.js';
@@ -19,12 +19,12 @@ import { ARTICLE_APPEARANCE_FIELDS, themeStyle } from '../theme/themeFields.js';
 
 const newId = () => `b-${Math.random().toString(36).slice(2, 10)}`;
 
-function emptyArticle(user) {
+function emptyArticle(user, sport) {
   return {
     title: '',
     summary: '',
     slug: '',
-    sport: 'football',
+    sport: SPORTS[sport] ? sport : 'football',
     topic: 'tactique',
     type: 'dashboard',
     status: 'draft',
@@ -37,6 +37,7 @@ function emptyArticle(user) {
 export default function EditorPage() {
   const { id } = useParams();
   const { user, ready } = useSession();
+  const [params] = useSearchParams(); // ?sport=tennis : sport choisi sur l'accueil
   const isNew = !id || id === 'nouveau';
   const { data: loaded, error } = useApi(() => (isNew ? Promise.resolve(null) : api.articles.get(id)), [id]);
 
@@ -49,7 +50,7 @@ export default function EditorPage() {
   if (!isNew && !can.editArticle(user, loaded)) {
     return <Denied message="Vous ne pouvez modifier que vos propres articles (les éditeurs et administrateurs peuvent modifier tous les articles)." />;
   }
-  return <Editor key={loaded?.id || 'new'} initial={loaded || emptyArticle(user)} user={user} />;
+  return <Editor key={loaded?.id || 'new'} initial={loaded || emptyArticle(user, params.get('sport'))} user={user} />;
 }
 
 function Denied({ message, login = false }) {
@@ -60,7 +61,7 @@ function Denied({ message, login = false }) {
       <p className="lead-sm">{message}</p>
       <div className="form-actions">
         {login && (
-          <Link to={`/connexion?next=${encodeURIComponent(location.pathname)}`} className="btn btn-primary">
+          <Link to={`/connexion?next=${encodeURIComponent(location.pathname + location.search)}`} className="btn btn-primary">
             Se connecter
           </Link>
         )}

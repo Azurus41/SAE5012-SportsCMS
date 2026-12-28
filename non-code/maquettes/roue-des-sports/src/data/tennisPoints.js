@@ -1,0 +1,28 @@
+// Copie de frontend/public/datasets/tennis_second_service.csv (24 lignes).
+// Dans le site, ces valeurs seront lues par data/datasetLoader.js.
+export const TENNIS_POINTS = [
+  { name: 'P. Shah', group: 'Dur', x: 173, y: 54 },
+  { name: 'P. Shah', group: 'Terre battue', x: 174, y: 52.2 },
+  { name: 'P. Shah', group: 'Gazon', x: 181, y: 56.5 },
+  { name: 'L. Martin', group: 'Dur', x: 175, y: 55.9 },
+  { name: 'L. Martin', group: 'Terre battue', x: 169, y: 52.6 },
+  { name: 'L. Martin', group: 'Gazon', x: 179, y: 55.9 },
+  { name: 'N. Ivanova', group: 'Dur', x: 184, y: 58.1 },
+  { name: 'N. Ivanova', group: 'Terre battue', x: 164, y: 49.9 },
+  { name: 'N. Ivanova', group: 'Gazon', x: 168, y: 52.1 },
+  { name: 'K. Sato', group: 'Dur', x: 175, y: 53 },
+  { name: 'K. Sato', group: 'Terre battue', x: 166, y: 51.6 },
+  { name: 'K. Sato', group: 'Gazon', x: 155, y: 48.5 },
+  { name: 'M. Brun', group: 'Dur', x: 157, y: 48.6 },
+  { name: 'M. Brun', group: 'Terre battue', x: 151, y: 46.2 },
+  { name: 'M. Brun', group: 'Gazon', x: 151, y: 45.9 },
+  { name: 'R. Costa', group: 'Dur', x: 173, y: 53 },
+  { name: 'R. Costa', group: 'Terre battue', x: 161, y: 49.5 },
+  { name: 'R. Costa', group: 'Gazon', x: 164, y: 52.2 },
+  { name: 'T. Weber', group: 'Dur', x: 162, y: 49.9 },
+  { name: 'T. Weber', group: 'Terre battue', x: 170, y: 49.3 },
+  { name: 'T. Weber', group: 'Gazon', x: 167, y: 51 },
+  { name: 'V. Silva', group: 'Dur', x: 168, y: 51.6 },
+  { name: 'V. Silva', group: 'Terre battue', x: 152, y: 45.7 },
+  { name: 'V. Silva', group: 'Gazon', x: 169, y: 54.3 },
+];
