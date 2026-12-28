@@ -3,7 +3,7 @@ import { AGGREGATES, CHART_TYPES, KIND_LABELS, availableChartTypes, validateChar
 import { loadDataset } from '../data/datasetLoader.js';
 import { PALETTE } from '../charts/common.jsx';
 
-const DEFAULT_HEX = ['#2458e8', '#e2723b', '#1f9d6b', '#8a4fd8', '#d64545', '#1c8fbf', '#b98a00', '#72777e'];
+const DEFAULT_HEX = ['#1f4bff', '#e2723b', '#1f9d6b', '#8a4fd8', '#d64545', '#1c8fbf', '#b98a00', '#72777e'];
 
 // Panneau « Bloc » de l'éditeur pour une visualisation : jeu de données, type, variables, couleurs.
 // Les variables incompatibles avec le type choisi sont désactivées (ex. pas de variable numérique en légende de camembert).

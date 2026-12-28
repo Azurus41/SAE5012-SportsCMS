@@ -1,0 +1,65 @@
+/* Jetons de design (voir non-code/maquettes/direction-artistique.md).
+   Les thèmes des designers ne font que redéfinir ces variables : les valeurs par défaut du premier bloc
+   doivent rester identiques à celles de theme/themeFields.js (vérifié par themeFields.test.js). */
+:root {
+  /* Réglables par les designers */
+  --accent: #1f4bff;
+  --accent-soft: #dfe5fb;
+  --page-bg: #f3f1ea;
+  --text: #0d0f12;
+  --header-bg: #0d0f12;
+  --header-text: #f3f1ea;
+  --title-color: #0d0f12;
+  --title-size: 76px;
+  --heading-color: #0d0f12;
+  --body-size: 17px;
+  --block-bg: #fbfaf6;
+  --border: #d5d2c6;
+  --radius: 4px;
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-display: 'Big Shoulders Display', Impact, 'Arial Narrow', sans-serif;
+
+  /* Fixes : identité */
+  --ink: #0d0f12;
+  --chalk: #f3f1ea;
+  --signal: #c6f432; /* uniquement sur fond sombre */
+  --surface: #fbfaf6;
+  --surface-alt: #e8e5da;
+  --muted: #5a5e66;
+  --control: #8b8d8f;
+  --font-data: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+
+  /* États */
+  --danger: #b42318;
+  --danger-soft: #fbe6e2;
+  --danger-border: #e9b8b1;
+  --success: #12795a;
+  --success-soft: #dcefe5;
+  --warning: #7a4d00;
+  --warning-soft: #fbedc8;
+
+  /* Mouvement */
+  --ease-out: cubic-bezier(.2, .7, .2, 1);
+  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
+  --ease-snap: cubic-bezier(.3, 1.4, .5, 1);
+
+  --gutter: 16px;
+  --header-height: 64px;
+  color-scheme: light;
+}
+@media (min-width: 768px) { :root { --gutter: 40px; } }
+@media (min-width: 960px) { :root { --header-height: 80px; } }
+@media (min-width: 1200px) { :root { --gutter: 80px; } }
+
+/* Zone sombre (pied de page, menu du studio…) : les mêmes composants y restent lisibles. */
+.on-dark {
+  --text: var(--chalk);
+  --title-color: var(--chalk);
+  --muted: #9aa0a8;
+  --border: #2c3037;
+  --control: #6d737c;
+  --surface: #171a1f;
+  --surface-alt: #22262d;
+  background: var(--ink);
+  color: var(--chalk);
+}

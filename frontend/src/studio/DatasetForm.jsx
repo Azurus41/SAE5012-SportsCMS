@@ -1,13 +1,9 @@
 import { useState } from 'react';
-import api, { mutate, useApi } from '../api/index.js';
-import { ROLES } from '../api/seed.js';
-import { useSession } from '../auth/SessionContext.jsx';
-import Icon from '../components/Icon.jsx';
-import { useAction, useToast } from '../components/Toast.jsx';
+import api, { mutate } from '../api/index.js';
+import { useToast } from '../components/Toast.jsx';
 import { describeVariables } from '../data/csv.js';
 import { fetchSource } from '../data/datasetLoader.js';
 import { findArrayPaths } from '../data/json.js';
-import { KIND_LABELS } from '../data/chartRules.js';
 
 const SOURCE_TYPES = {
   file: 'Fichier CSV',
@@ -18,86 +14,17 @@ const SOURCE_TYPES = {
 
 const API_EXAMPLES = [
   {
-    label: 'TheSportsDB · classement Ligue 1 2024-2025 (clé de test publique « 123 »)',
+    label: 'TheSportsDB, classement Ligue 1 2024-2025 (clé de test publique « 123 »)',
     url: 'https://www.thesportsdb.com/api/v1/json/123/lookuptable.php?l=4334&s=2024-2025',
     jsonPath: 'table',
   },
   {
-    label: 'football-data.org · classement (clé requise → proxy Symfony)',
+    label: 'football-data.org, classement (clé requise, par le proxy Symfony)',
     url: 'https://api.football-data.org/v4/competitions/FL1/standings',
     jsonPath: 'standings.0.table',
     proxy: true,
   },
 ];
-
-// Espace du fournisseur de données : il dépose un jeu (CSV, JSON ou API), vérifie son chargement
-// sous forme de tableau et choisit pour chaque variable si elle est catégorielle ou numérique.
-export default function DatasetsPanel() {
-  const { user } = useSession();
-  const run = useAction();
-  const { data: datasets = [] } = useApi(() => api.datasets.list(), []);
-  const { data: users = [] } = useApi(() => api.users.list(), []);
-  const [editing, setEditing] = useState(null);
-
-  return (
-    <section aria-labelledby="datasets-title">
-      <div className="section-heading">
-        <div>
-          <h2 id="datasets-title">Jeux de données</h2>
-          <p className="muted small">
-            Le CMS conserve uniquement le lien vers les données et le type des variables ; le contenu est chargé au moment d’afficher les graphiques.
-          </p>
-        </div>
-        {!editing && (
-          <button type="button" className="btn btn-primary" onClick={() => setEditing({})}>
-            Ajouter un jeu de données
-          </button>
-        )}
-      </div>
-
-      {editing && <DatasetForm initial={editing} onDone={() => setEditing(null)} />}
-
-      <ul className="dataset-cards">
-        {datasets.map((d) => (
-          <li key={d.id} className="dataset-card">
-            <Icon name="file-spreadsheet" />
-            <div className="dataset-info">
-              <p className="strong">
-                {d.name} <span className="category">{(d.sourceType || 'csv').toUpperCase()}</span>
-              </p>
-              <p className="muted small">{d.description}</p>
-              <p className="muted tiny">
-                {d.rows ? `${d.rows} lignes · ` : ''}
-                {d.variables.filter((v) => v.kind === 'categorical').length} catégorielle(s) ·{' '}
-                {d.variables.filter((v) => v.kind === 'numeric').length} numérique(s) · par {users.find((u) => u.id === d.providerId)?.name || '—'}
-              </p>
-              <p className="variables">
-                {d.variables.map((v) => (
-                  <span key={v.name} className={`var-chip is-${v.kind}`} title={KIND_LABELS[v.kind]}>
-                    {v.kind === 'numeric' ? '#' : 'Aa'} {v.name}
-                  </span>
-                ))}
-              </p>
-            </div>
-            <div className="dataset-actions">
-              <button type="button" className="btn btn-secondary btn-sm" onClick={() => setEditing(d)}>
-                Modifier
-              </button>
-              <button
-                type="button"
-                className="btn btn-danger btn-sm"
-                onClick={() => window.confirm(`Supprimer « ${d.name} » ?`) && run(mutate(api.datasets.remove(d.id)), 'Jeu de données supprimé.')}
-              >
-                Supprimer
-              </button>
-            </div>
-          </li>
-        ))}
-      </ul>
-      <p className="muted tiny">Connecté en tant que {ROLES[user?.role]}.</p>
-    </section>
-  );
-}
 
 // « www.thesportsdb.com · lookuptable » plutôt que « lookuptable.php ».
 function defaultName(url) {
@@ -111,7 +38,9 @@ function defaultName(url) {
   }
 }
 
-function DatasetForm({ initial, onDone }) {
+// Dépôt d'un jeu de données (CSV, JSON ou API) : le fournisseur le charge, vérifie le tableau obtenu
+// et choisit si chaque variable est catégorielle ou numérique.
+export default function DatasetForm({ initial, onDone }) {
   const toast = useToast();
   const [type, setType] = useState(initial.id ? initial.sourceType || 'csv' : 'file');
   const [url, setUrl] = useState(initial.url && !initial.url.startsWith('data:') ? initial.url : '');
@@ -188,10 +117,11 @@ function DatasetForm({ initial, onDone }) {
   const invalid = variables.filter((v) => v.kind === 'numeric' && v.invalidNumbers > 0);
 
   return (
-    <div className="dataset-form">
-      <div className="segmented" role="tablist" aria-label="Type de source">
+    <div className="panel dataset-form">
+      <h2>{initial.id ? `Modifier « ${initial.name} »` : 'Nouveau jeu de données'}</h2>
+      <div className="segmented" role="group" aria-label="Type de source">
         {Object.entries(SOURCE_TYPES).map(([k, label]) => (
-          <button key={k} type="button" role="tab" aria-selected={type === k} onClick={() => setType(k)}>
+          <button key={k} type="button" aria-pressed={type === k} onClick={() => setType(k)}>
             {label}
           </button>
         ))}
@@ -216,7 +146,7 @@ function DatasetForm({ initial, onDone }) {
             <button
               key={ex.url}
               type="button"
-              className="link-button small"
+              className="link-button"
               onClick={() => {
                 setUrl(ex.url);
                 setJsonPath(ex.jsonPath);
@@ -265,8 +195,8 @@ function DatasetForm({ initial, onDone }) {
             </ul>
           )}
           <p className="small">
-            <strong>{preview.rows.length}</strong> individus · <strong>{preview.columns.length}</strong> variables identifiées
-            {preview.delimiter ? ` · séparateur « ${preview.delimiter} »` : ''}
+            <strong>{preview.rows.length}</strong> individus, <strong>{preview.columns.length}</strong> variables identifiées
+            {preview.delimiter ? `, séparateur « ${preview.delimiter} »` : ''}
           </p>
           <div className="data-table-wrap preview-table">
             <table className="data-table">

@@ -1,7 +1,7 @@
 import { useState } from 'react';
 
 // Note d'un bloc de 0 à 5 étoiles (réservée aux abonnés). Groupe de boutons radio accessible au clavier.
-export default function StarRating({ average, count, mine, onRate, disabledReason }) {
+export default function StarRating({ average, count, mine, onRate }) {
   const [hover, setHover] = useState(null);
   const readOnly = !onRate;
   const shown = hover ?? mine ?? Math.round(average || 0);
@@ -28,7 +28,7 @@ export default function StarRating({ average, count, mine, onRate, disabledReaso
         {[1, 2, 3, 4, 5].map((n) =>
           readOnly ? (
             <span key={n} className={`star ${n <= shown ? 'is-on' : ''}`} aria-hidden="true">
-              ★
+              <Star />
             </span>
           ) : (
             <button
@@ -43,17 +43,24 @@ export default function StarRating({ average, count, mine, onRate, disabledReaso
               onBlur={() => setHover(null)}
               onClick={() => onRate(n)}
             >
-              ★
+              <Star />
             </button>
           ),
         )}
       </div>
       <span className="muted small">
-        {count > 0 ? `${formatAvg(average)}/5 · ${count} note${count > 1 ? 's' : ''}` : 'Pas encore noté'}
-        {mine !== undefined && mine !== null && ` · votre note : ${mine}`}
-        {readOnly && disabledReason && ` · ${disabledReason}`}
+        {count > 0 ? `${formatAvg(average)}/5 sur ${count} note${count > 1 ? 's' : ''}` : 'Pas encore noté'}
+        {mine !== undefined && mine !== null && `, votre note : ${mine}`}
       </span>
     </div>
+  );
+}
+
+function Star() {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true">
+      <path d="M12 2l3 7 7 .6-5.3 4.7 1.6 7.2L12 17.8 5.7 21.5l1.6-7.2L2 9.6 9 9z" />
+    </svg>
   );
 }
 

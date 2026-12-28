@@ -1,37 +1,15 @@
 /* Haut de l'accueil. Deux états : choix du sport (nuit) et sport ouvert (.is-open, couleur du sport).
    Les couleurs d'un sport viennent de home/sports.js ; le reste suit les variables du thème. */
-.home {
-  --ink: #0d0f12;
-  --chalk: #f3f1ea;
-  --signal: #c6f432; /* uniquement sur fond sombre */
-  --font-display: 'Big Shoulders Display', Impact, 'Arial Narrow', sans-serif;
-  --ease-out: cubic-bezier(.2, .7, .2, 1);
-  --ease-in-out: cubic-bezier(.65, 0, .35, 1);
-}
-.home a:hover { color: inherit; }
 :where(.home) ul, :where(.home) ol { list-style: none; margin: 0; padding: 0; }
-.home-title { font: 900 clamp(48px, 6.5vw, 96px)/.9 var(--font-display); text-transform: uppercase; text-wrap: balance; }
-
-/* Bouton d'arcade : ombre dure, il se soulève au survol et s'enfonce au clic (animation M02). */
-.arcade-button {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 22px;
-  border: 2px solid currentColor; border-radius: var(--radius); background: transparent;
-  font-size: 15px; font-weight: 600; white-space: nowrap; cursor: pointer;
-  transition: transform .18s var(--ease-out), box-shadow .18s var(--ease-out);
-}
-.arcade-button:hover { transform: translate(-3px, -3px); box-shadow: 5px 5px 0 currentColor; }
-.arcade-button:active { transform: none; box-shadow: none; transition-duration: .06s; }
-.arcade-button.is-signal { background: var(--signal); border-color: var(--signal); color: var(--ink); }
-.arcade-button.is-signal:hover { box-shadow: 5px 5px 0 var(--chalk); color: var(--ink); }
+.home-title { font: 900 clamp(52px, 7.6vw, 116px)/.95 var(--font-display); text-transform: uppercase; text-wrap: balance; }
 
 /* ---------- Cadre ---------- */
 .sports-hero {
   position: relative; display: flex; flex-direction: column; overflow: hidden;
   margin-top: -1px; /* évite un filet blanc sous l'en-tête quand sa hauteur n'est pas un nombre entier */
-  min-height: max(calc(100svh - 64px), 600px);
+  min-height: max(calc(100svh - var(--header-height)), 600px);
   background: var(--ink); color: var(--chalk); transition: color .4s .1s;
 }
-@media (min-width: 960px) { .sports-hero { min-height: max(calc(100svh - 88px), 560px); } }
 .sports-hero.is-open { color: var(--sport-text); }
 .sports-hero :focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
 
@@ -53,7 +31,7 @@
 @keyframes name-in { from { opacity: 0; transform: translateX(calc(var(--direction) * 18vw)) skewX(calc(var(--direction) * -8deg)); } }
 
 /* ---------- Scène 3D ---------- */
-.stage-canvas { position: absolute; inset: 0 0 auto; height: 100%; max-height: max(calc(100svh - 64px), 600px); touch-action: pan-y; user-select: none; }
+.stage-canvas { position: absolute; inset: 0 0 auto; height: 100%; max-height: max(calc(100svh - var(--header-height)), 600px); touch-action: pan-y; user-select: none; }
 .stage-canvas canvas { display: block; width: 100%; height: 100%; animation: stage-in .4s; }
 @keyframes stage-in { from { opacity: 0; } }
 .stage-labels { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -73,9 +51,9 @@
   margin-top: auto; padding: 0 var(--gutter); pointer-events: none; animation: rise .6s var(--ease-out);
 }
 .hero-intro > * { pointer-events: auto; }
-.hero-pitch h1 { font: 900 clamp(38px, 3.6vw, 54px)/.95 var(--font-display); max-width: 510px; text-wrap: balance; text-shadow: 0 0 6px var(--ink), 0 0 6px var(--ink), 0 0 6px var(--ink); }
+.hero-pitch h1 { font: 900 clamp(40px, 4.2vw, 64px)/.92 var(--font-display); max-width: 600px; text-wrap: balance; text-shadow: 0 0 6px var(--ink), 0 0 6px var(--ink), 0 0 6px var(--ink); }
 /* Le halo efface les lignes du terrain derrière le paragraphe. */
-.hero-pitch p { max-width: 390px; margin-top: 12px; color: #c9cbcd; background: var(--ink); box-shadow: 0 0 12px 8px var(--ink); }
+.hero-pitch p { max-width: 430px; margin-top: 14px; font-size: 17px; color: #c9cbcd; background: var(--ink); box-shadow: 0 0 12px 8px var(--ink); }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
 
 .sport-dial { position: relative; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 10px var(--gutter) 20px; }
@@ -150,11 +128,4 @@
   .details-body { margin-top: 41svh; }
   .details-body h2 { font-size: 64px; }
   .score-figure { font-size: 44px; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .home *, .home *::before, .home *::after {
-    animation-duration: .01ms !important; animation-delay: 0s !important;
-    transition-duration: .01ms !important; transition-delay: 0s !important;
-  }
 }

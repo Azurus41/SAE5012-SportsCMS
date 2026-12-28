@@ -1,22 +1,26 @@
 import { Link } from 'react-router-dom';
 import { BrandMark } from './SiteChrome.jsx';
-import fieldFootball from '../assets/figma/field-football.svg';
+import { SPORT_OBJECTS } from './SportCover.jsx';
 
-// Mise en page des écrans de compte (connexion, mot de passe oublié) : formulaire à gauche, visuel à droite.
+// Mise en page des écrans de compte (connexion, mot de passe oublié) : formulaire à gauche, vestiaire des objets à droite.
 export default function AuthScreen({ children }) {
   return (
     <div className="login-screen">
-      <div className="login-panel">
+      <main className="login-panel">
         <Link to="/" className="identity" aria-label="Touchline, accueil">
-          <BrandMark rounded />
+          <BrandMark />
           <span className="wordmark">touchline</span>
         </Link>
         {children}
-        <p className="muted small">© 2026 Touchline. Tous droits réservés.</p>
-      </div>
-      <div className="login-visual" aria-hidden="true">
-        <img src={fieldFootball} width="360" height="172" alt="" />
-        <p>LE SPORT RACONTÉ PAR LES DONNÉES</p>
+        <Link to="/articles" className="login-back">
+          Lire les articles sans compte
+        </Link>
+      </main>
+      <div className="login-visual on-dark" aria-hidden="true">
+        <p>Entrez en jeu</p>
+        {Object.entries(SPORT_OBJECTS).map(([sport, src]) => (
+          <img key={sport} className={`is-${sport}`} src={src} width="560" height="560" alt="" />
+        ))}
       </div>
     </div>
   );

@@ -1,4 +1,4 @@
-// Univers visuel de chaque sport sur l'accueil : couleurs et façon de se déplacer.
+// Univers visuel de chaque sport : couleurs (accueil et jaquettes) et façon de se déplacer en 3D.
 // Les articles et les chiffres ne sont pas ici : ils viennent de l'API (voir stories.js et HomePage.jsx).
 
 import { CHALK, INK } from './palette.js';

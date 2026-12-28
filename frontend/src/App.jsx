@@ -1,5 +1,5 @@
 import { Suspense, lazy, useEffect } from 'react';
-import { Link, Outlet, Route, Routes, useLocation } from 'react-router-dom';
+import { Link, Navigate, Outlet, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import api, { useApi } from './api/index.js';
 import { SiteFooter, SiteHeader } from './components/SiteChrome.jsx';
 import { pageKeyFromPath, themeStyle } from './theme/themeFields.js';
@@ -10,9 +10,9 @@ import AuthorsPage from './pages/AuthorsPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 
-// L'éditeur et les paramètres ne servent qu'aux contributeurs : chargés à la demande (bundle public plus léger).
+// L'éditeur et le studio ne servent qu'à l'équipe : chargés à la demande (le lecteur ne les télécharge pas).
 const EditorPage = lazy(() => import('./editor/EditorPage.jsx'));
-const SettingsPage = lazy(() => import('./pages/SettingsPage.jsx'));
+const StudioRoutes = lazy(() => import('./studio/StudioRoutes.jsx'));
 
 // Thème du site + thème de la page courante (surcouche de variables CSS définies par les designers).
 function useThemeStyle() {
@@ -61,10 +61,17 @@ function EditorLayout() {
   );
 }
 
+// Les paramètres ont rejoint le studio : les anciens liens (/parametres/donnees…) restent valables.
+function OldSettings() {
+  const { section } = useParams();
+  return <Navigate to={`/studio/${section}`} replace />;
+}
+
 function NotFound() {
   return (
     <section className="container page-pad">
-      <h1 className="page-title">Page introuvable</h1>
+      <h1 className="page-title">Hors du terrain</h1>
+      <p className="lead-sm">Cette page n’existe pas ou plus.</p>
       <Link to="/" className="btn btn-primary">
         Retour à l’accueil
       </Link>
@@ -74,7 +81,7 @@ function NotFound() {
 
 export default function App() {
   return (
-    <>
+    <Suspense fallback={null}>
       <ScrollToTop />
       <Routes>
         <Route element={<SiteLayout />}>
@@ -82,10 +89,11 @@ export default function App() {
           <Route path="articles" element={<ExplorePage />} />
           <Route path="articles/:slug" element={<ArticlePage />} />
           <Route path="auteurs" element={<AuthorsPage />} />
-          <Route path="parametres" element={<SettingsPage />} />
-          <Route path="parametres/:section" element={<SettingsPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>
+        <Route path="studio/*" element={<StudioRoutes />} />
+        <Route path="parametres" element={<Navigate to="/studio" replace />} />
+        <Route path="parametres/:section" element={<OldSettings />} />
         <Route path="connexion" element={<LoginPage />} />
         <Route path="reinitialiser-mot-de-passe" element={<ResetPasswordPage />} />
         <Route element={<EditorLayout />}>
@@ -93,6 +101,6 @@ export default function App() {
           <Route path="editeur/:id" element={<EditorPage />} />
         </Route>
       </Routes>
-    </>
+    </Suspense>
   );
 }

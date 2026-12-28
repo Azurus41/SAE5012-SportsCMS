@@ -309,7 +309,7 @@ function Editor({ initial, user }) {
       <header className="editor-header">
         <div className="editor-identity">
           <Link to="/" aria-label="Accueil">
-            <BrandMark large />
+            <BrandMark />
           </Link>
           <Link to="/articles" className="muted small back-link">
             ← Tous les articles

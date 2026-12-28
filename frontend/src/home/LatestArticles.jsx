@@ -1,4 +1,5 @@
 import { Link } from 'react-router-dom';
+import SportCover from '../components/SportCover.jsx';
 import { SPORTS, formatDate } from '../constants.js';
 import { surfaceOf } from './sports.js';
 
@@ -6,15 +7,21 @@ import { surfaceOf } from './sports.js';
 export default function LatestArticles({ articles }) {
   return (
     <section className="latest-articles container">
-      <h2 className="home-title">À lire maintenant</h2>
+      <div className="latest-heading">
+        <h2 className="home-title">À lire maintenant</h2>
+        <Link className="arcade-button" to="/articles">
+          Voir tous les articles
+        </Link>
+      </div>
       <ul>
         {articles.map((article) => {
           const colors = surfaceOf(article.sport);
           return (
             <li key={article.id} style={{ '--sport-surface': colors?.surface, '--sport-text': colors?.text }}>
               <Link to={`/articles/${article.slug}`}>
-                <span className="article-sport">{SPORTS[article.sport] ?? article.sport}</span>
+                <SportCover sport={article.sport} seed={article.slug} media={article.banner} />
                 <span className="article-text">
+                  <span className="article-sport">{SPORTS[article.sport] ?? article.sport}</span>
                   <strong>{article.title}</strong>
                   <span>{article.summary}</span>
                 </span>
@@ -27,9 +34,6 @@ export default function LatestArticles({ articles }) {
           );
         })}
       </ul>
-      <Link className="arcade-button" to="/articles">
-        Voir toutes les publications
-      </Link>
     </section>
   );
 }

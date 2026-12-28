@@ -7,16 +7,18 @@ const STEPS = [
 ];
 
 // Section fixe pendant le défilement : le même écran passe du tableau au graphique, puis à l'article.
-// `story` : récit en barres de stories.js, `title` : titre de l'article qui l'utilise.
-export default function DataStory({ story, title }) {
+// `story` : récit en barres de stories.js, `article` : l'article qui l'utilise.
+export default function DataStory({ story, article }) {
   const section = useRef(null);
+  const steps = useRef(null);
   const [step, setStep] = useState(0);
 
   useEffect(() => {
     const onScroll = () => {
       const { top, height } = section.current.getBoundingClientRect();
-      const progress = -top / (height - window.innerHeight);
-      setStep(Math.min(STEPS.length - 1, Math.max(0, Math.floor(progress * STEPS.length))));
+      const progress = Math.min(1, Math.max(0, -top / (height - window.innerHeight)));
+      steps.current.style.setProperty('--progress', progress);
+      setStep(Math.min(STEPS.length - 1, Math.floor(progress * STEPS.length)));
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     onScroll();
@@ -28,7 +30,7 @@ export default function DataStory({ story, title }) {
       <div className="data-story-sticky container">
         <div>
           <h2 className="home-title">Du tableau au récit</h2>
-          <ol className="data-story-steps">
+          <ol className="data-story-steps" ref={steps}>
             {STEPS.map(({ title: stepTitle, text }, index) => (
               <li key={stepTitle} className={index === step ? 'is-current' : ''}>
                 <h3>{stepTitle}</h3>
@@ -37,14 +39,14 @@ export default function DataStory({ story, title }) {
             ))}
           </ol>
         </div>
-        <Screen step={step} story={story} title={title} />
+        <Screen step={step} story={story} article={article} />
       </div>
     </section>
   );
 }
 
 // Les colonnes du tableau deviennent les étiquettes et les hauteurs des barres (voir home/styles/story.css).
-function Screen({ step, story, title }) {
+function Screen({ step, story, article }) {
   const highest = Math.max(...story.values.map((row) => row.value));
   return (
     <div
@@ -53,7 +55,8 @@ function Screen({ step, story, title }) {
       role="img"
       aria-label="Un tableau de données devient un graphique, puis un bloc d’article noté 4 étoiles sur 5."
     >
-      <p className="screen-title">{title}</p>
+      <p className="screen-title">{article?.title}</p>
+      <p className="screen-text">{article?.summary}</p>
       <div className="screen-head">
         <span>{story.labelName}</span>
         <span>{story.valueName}</span>

@@ -1,5 +1,6 @@
-// Icônes exportées de la maquette Figma (src/assets/figma).
-const files = import.meta.glob('../assets/figma/*.svg', { eager: true, import: 'default' });
+// Icônes : celles de la maquette Figma (assets/figma) et celles ajoutées pour le studio (assets/icons).
+// Elles servent de masque : l'icône prend la couleur du texte, donc suit les thèmes et les fonds sombres.
+const files = import.meta.glob(['../assets/figma/*.svg', '../assets/icons/*.svg'], { eager: true, import: 'default' });
 const ICONS = Object.fromEntries(
   Object.entries(files).map(([path, url]) => [path.split('/').pop().replace('.svg', ''), url]),
 );
@@ -7,14 +8,13 @@ const ICONS = Object.fromEntries(
 const SIZES = { 'chevron-down': 14, 'chevron-up': 14, 'grip-vertical': 14, 'link-small': 16, 'image-plus': 22 };
 
 export default function Icon({ name, size, className = '', label }) {
-  const s = size || SIZES[name] || 18;
+  const side = size || SIZES[name] || 18;
   return (
-    <img
-      src={ICONS[name]}
-      width={s}
-      height={s}
+    <span
       className={`icon ${className}`}
-      alt={label || ''}
+      style={{ '--icon': `url("${ICONS[name]}")`, width: side, height: side }}
+      role={label ? 'img' : undefined}
+      aria-label={label}
       aria-hidden={label ? undefined : true}
     />
   );

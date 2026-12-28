@@ -1,34 +1,35 @@
-/* ---------- Articles : une ligne par sport, qui prend sa couleur au survol ---------- */
-.latest-articles { padding-block: 120px; }
-.latest-articles ul { margin: 48px 0 36px; border-bottom: 2px solid var(--text); }
+/* ---------- Articles : une ligne par article, qui prend la couleur de son sport au survol ---------- */
+.latest-articles { padding-block: 140px; }
+.latest-heading { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 24px; }
+.latest-articles ul { margin-top: 56px; border-bottom: 2px solid var(--text); }
 .latest-articles li a {
-  position: relative; display: grid; grid-template-columns: 220px 1fr auto; gap: 24px; align-items: center;
-  padding: 26px 0; border-top: 2px solid var(--text); text-decoration: none; isolation: isolate;
-  transition: padding 0.4s var(--ease-out), color 0.25s;
+  position: relative; display: grid; grid-template-columns: 200px 1fr auto; gap: 36px; align-items: center;
+  padding: 24px 0; border-top: 2px solid var(--text); isolation: isolate;
+  transition: padding .4s var(--ease-out), color .25s;
 }
-.latest-articles li a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--sport-surface); scale: 1 0; transform-origin: bottom; transition: scale 0.4s var(--ease-out); }
-.article-sport { font: 700 28px/1 var(--font-display); }
-.article-credit { text-align: right; }
-.article-credit > span { display: block; font-size: 14px; }
-.article-text strong { display: block; font: 700 32px/1.05 var(--font-display); }
-.article-text span { display: block; margin-top: 6px; max-width: 62ch; }
+.latest-articles li a::before { content: ''; position: absolute; inset: 0; z-index: -1; background: var(--sport-surface); scale: 1 0; transform-origin: bottom; transition: scale .4s var(--ease-out); }
+.article-sport { font-size: 15px; font-weight: 600; }
+.article-credit { align-self: end; text-align: right; font-size: 15px; font-weight: 500; }
+.article-credit > span { display: block; font-weight: 400; }
+.article-text { display: grid; gap: 6px; }
+.article-text strong { font: 700 clamp(28px, 3.2vw, 44px)/1 var(--font-display); text-wrap: balance; }
+.article-text > span:last-child { max-width: 62ch; }
 @media (hover: hover) {
   .latest-articles li a:hover { color: var(--sport-text); padding-inline: 24px; }
   .latest-articles li a:hover::before { scale: 1 1; }
 }
 
 /* ---------- Appel aux auteurs ---------- */
-.author-call { background: var(--accent); color: #fff; padding-block: 120px; }
+.author-call { background: var(--accent); color: #fff; padding-block: 140px; }
 .author-call .container { display: grid; grid-template-columns: 1fr 1fr; gap: 72px; align-items: center; }
-.author-call .home-title { font-size: clamp(60px, 8vw, 124px); }
 .author-call p { max-width: 40ch; margin: 24px 0 28px; font-size: 18px; }
 .author-call .is-solid, .author-call .is-solid:hover { background: #fff; border-color: #fff; color: var(--ink); }
+.author-call .is-solid:hover { box-shadow: 5px 5px 0 var(--ink); }
 
-
-.replay { margin-top: 10px; padding: 10px 0; border: 0; background: none; color: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
+.replay { margin-top: 24px; padding: 10px 0; border: 0; background: none; color: inherit; font-size: 15px; text-decoration: underline; text-underline-offset: 4px; }
 .author-call :focus-visible { outline-color: #fff; }
 
-.editor-demo { background: var(--surface); color: var(--ink); border-radius: 6px; overflow: hidden; padding-bottom: 20px; }
+.editor-demo { padding-bottom: 20px; border: 2px solid var(--ink); border-radius: 6px; background: var(--surface); color: var(--ink); box-shadow: 12px 12px 0 var(--ink); overflow: hidden; }
 .editor-demo-bar { display: flex; align-items: center; justify-content: space-between; padding: 12px 20px; border-bottom: 1px solid var(--border); font-size: 14px; }
 .editor-demo-publish { padding: 6px 14px; border-radius: 4px; background: var(--ink); color: #fff; font-weight: 600; }
 .editor-demo-block { margin: 14px 20px 0; padding: 14px 16px; border: 1px solid var(--border); border-radius: 4px; opacity: 0; }
@@ -45,7 +46,12 @@
 
 @media (max-width: 899px) {
   .latest-articles, .author-call { padding-block: 80px; }
-  .latest-articles li a { grid-template-columns: 1fr; gap: 8px; }
-  .article-credit { text-align: left; }
+  .latest-articles ul { margin-top: 32px; }
+  .latest-articles li a { grid-template-columns: 104px 1fr; gap: 16px; align-items: start; }
+  .latest-articles .cover { aspect-ratio: 1; }
+  .article-text > span:last-child { display: none; }
+  .article-credit { grid-column: 2; text-align: left; }
+  .article-credit > span { display: inline; margin-left: 8px; }
+  .editor-demo { margin-right: 8px; box-shadow: 8px 8px 0 var(--ink); }
   .author-call .container { grid-template-columns: 1fr; gap: 40px; }
 }

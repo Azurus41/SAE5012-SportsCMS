@@ -1,49 +1,56 @@
 /* ---------- Du tableau au récit : section fixe pendant le défilement ---------- */
-.data-story { height: 300vh; background: var(--page-bg); }
-.data-story-sticky { position: sticky; top: 0; min-height: 100svh; display: grid; grid-template-columns: 1fr 1.1fr; gap: 72px; align-items: center; }
-.data-story-steps { margin-top: 40px; display: grid; gap: 22px; }
-.data-story-steps li { color: var(--muted); transition: color 0.4s; }
+.data-story { height: 300vh; }
+.data-story-sticky { position: sticky; top: 0; min-height: 100svh; display: grid; grid-template-columns: 1fr 1.15fr; gap: 88px; align-items: center; }
+/* Le trait à gauche des étapes se remplit avec le défilement (--progress : 0 à 1). */
+.data-story-steps { position: relative; display: grid; gap: 28px; margin-top: 44px; padding-left: 28px !important; }
+.data-story-steps::before, .data-story-steps::after { content: ''; position: absolute; inset: 4px auto 4px 0; width: 4px; background: var(--border); }
+.data-story-steps::after { background: var(--accent); scale: 1 var(--progress); transform-origin: top; }
+.data-story-steps li { color: var(--muted); transition: color .4s; }
 .data-story-steps li.is-current { color: var(--accent); }
-.data-story-steps h3 { font: 700 28px/1.05 var(--font-display); }
-.data-story-steps p { max-width: 44ch; color: var(--muted); }
+.data-story-steps h3 { font: 700 30px/1.05 var(--font-display); }
+.data-story-steps p { max-width: 42ch; margin-top: 6px; color: var(--muted); font-size: 17px; }
 .data-story-steps li.is-current p { color: var(--text); }
 
 /* L'écran : trois états, .step-0 (tableau), .step-1 (graphique), .step-2 (article). */
-.screen { --row: 52px; position: relative; height: 470px; padding: 28px 32px; background: var(--surface); border: 1.5px solid var(--text); border-radius: 6px; overflow: hidden; }
-.screen > * { transition: opacity 0.5s, transform 0.7s var(--ease-in-out); }
-.screen-title { font: 900 38px/1 var(--font-display); opacity: 0; transform: translateY(-16px); }
-.screen-head { position: absolute; inset: 40px 32px auto; display: flex; justify-content: space-between; font-weight: 600; }
-.screen-rows { position: absolute; inset: 80px 32px 32px; }
+.screen { --row: 58px; --pad: 36px; position: relative; height: 520px; background: var(--surface); border: 2px solid var(--text); border-radius: 6px; box-shadow: 12px 12px 0 var(--accent); overflow: hidden; }
+.screen > * { transition: opacity .5s, transform .7s var(--ease-in-out); }
+.screen-title { position: absolute; inset: 32px var(--pad) auto; font: 900 46px/.95 var(--font-display); text-transform: uppercase; opacity: 0; transform: translateY(-16px); }
+.screen-text { position: absolute; left: 66%; right: var(--pad); top: 132px; display: grid; gap: 14px; font-size: 15px; opacity: 0; transform: translateX(24px); }
+.screen-text::after { content: ''; height: 84px; background: repeating-linear-gradient(var(--border) 0 8px, transparent 8px 20px); }
+.screen-head { position: absolute; inset: 44px var(--pad) auto; display: flex; justify-content: space-between; font-weight: 600; }
+.screen-rows { position: absolute; inset: 88px var(--pad) 36px; }
 
 /* Chaque ligne du tableau devient une barre du graphique. */
-.screen-rows > div { position: absolute; left: 0; top: calc(var(--index) * var(--row)); width: 100%; height: var(--row); border-top: 1px solid var(--border); transition: all 0.8s var(--ease-in-out); transition-delay: calc(var(--index) * 40ms); }
+.screen-rows > div { position: absolute; left: 0; top: calc(var(--index) * var(--row)); width: 100%; height: var(--row); border-top: 1px solid var(--border); transition: all .8s var(--ease-in-out); transition-delay: calc(var(--index) * 40ms); }
 .screen-rows span { position: absolute; transition: inherit; }
-.cell-label { left: 0; bottom: 12px; }
-.cell-value { left: 100%; bottom: 12px; translate: -100% 0; font: 500 16px/1.5 ui-monospace, Consolas, monospace; }
+.cell-label { left: 0; bottom: 15px; }
+.cell-value { left: 100%; bottom: 14px; translate: -100% 0; font: 500 16px/1.5 var(--font-data); }
 .cell-bar { left: 0; bottom: 0; width: 0; height: 2px; background: var(--accent); }
 
 .screen:not(.step-0) .screen-head { opacity: 0; }
-.screen:not(.step-0) .screen-rows > div { left: calc(var(--index) * 100% / var(--count)); top: 0; width: calc(90% / var(--count)); height: 100%; border-color: transparent; }
+.screen:not(.step-0) .screen-rows > div { left: calc(var(--index) * 100% / var(--count)); top: 0; width: calc(88% / var(--count)); height: 100%; border-color: transparent; }
 .screen:not(.step-0) .cell-label { left: 50%; bottom: 0; translate: -50% 0; }
-.screen:not(.step-0) .cell-bar { bottom: 32px; width: 100%; height: calc((100% - 70px) * var(--size)); }
-.screen:not(.step-0) .cell-value { left: 50%; bottom: calc(36px + (100% - 70px) * var(--size)); translate: -50% 0; }
+.screen:not(.step-0) .cell-bar { bottom: 34px; width: 100%; height: calc((100% - 72px) * var(--size)); }
+.screen:not(.step-0) .cell-value { left: 50%; bottom: calc(38px + (100% - 72px) * var(--size)); translate: -50% 0; }
 
-.screen-stars { position: absolute; left: 32px; bottom: 26px; display: flex; gap: 5px; opacity: 0; }
-.screen-stars svg { width: 28px; fill: transparent; stroke: var(--accent); stroke-width: 1.8; transition: fill 0.25s; }
-.step-2 .screen-title { opacity: 1; transform: none; }
-.step-2 .screen-rows { transform: translateY(2px) scale(0.72); transform-origin: 0 45%; }
+.screen-stars { position: absolute; left: var(--pad); bottom: 28px; display: flex; gap: 5px; opacity: 0; }
+.screen-stars svg { width: 28px; fill: transparent; stroke: var(--accent); stroke-width: 1.8; transition: fill .25s; }
+.step-2 .screen-title, .step-2 .screen-text { opacity: 1; transform: none; }
+.step-2 .screen-rows { transform: translateY(10px) scale(.64); transform-origin: 0 45%; }
 .step-2 .screen-stars { opacity: 1; }
 .step-2 .is-filled { fill: var(--accent); }
 
 @media (max-width: 899px) {
-  .data-story-sticky { grid-template-columns: 1fr; gap: 24px; align-content: center; padding-block: 24px; }
-  .data-story-steps { display: block; margin-top: 16px; }
+  .data-story-sticky { grid-template-columns: 1fr; gap: 28px; align-content: center; padding-block: 24px; }
+  .data-story-steps { display: block; margin-top: 20px; padding-left: 20px !important; }
   /* Une seule étape affichée à la fois, celle que montre l'écran. */
   .data-story-steps li { display: none; }
-  .data-story-steps li.is-current { display: block; min-height: 128px; }
-  .screen { --row: 42px; height: 370px; padding: 20px; }
-  .screen-title { font-size: 28px; }
-  .screen-head { inset: 24px 20px auto; }
-  .screen-rows { inset: 64px 20px 20px; }
-  .screen-stars { left: 20px; bottom: 16px; }
+  .data-story-steps li.is-current { display: block; min-height: 122px; }
+  .screen { --row: 43px; --pad: 20px; height: 370px; margin-right: 8px; box-shadow: 8px 8px 0 var(--accent); }
+  .screen-title { inset: 20px var(--pad) auto; font-size: 32px; }
+  .screen-text { display: none; }
+  .screen-head { inset: 22px var(--pad) auto; }
+  .screen-rows { inset: 64px var(--pad) 20px; }
+  .step-2 .screen-rows { transform: translateY(6px) scale(.72); }
+  .screen-stars { bottom: 18px; }
 }
