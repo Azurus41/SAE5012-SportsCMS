@@ -97,7 +97,7 @@ function ThemePreview({ values }) {
     <div className="theme-preview themed" style={themeStyle(values)} aria-label="Aperçu du thème" role="img">
       <div className="preview-header">
         <BrandMark />
-        <span className="wordmark">touchline</span>
+        <span className="wordmark">Touchline</span>
       </div>
       <div className="preview-body">
         <p className="preview-title">Le pressing haut change le jeu</p>

@@ -32,7 +32,7 @@ export default function StudioLayout() {
       <aside className="studio-side on-dark">
         <Link to="/" className="identity" aria-label="Touchline, retour au site">
           <BrandMark />
-          <span className="wordmark">touchline</span>
+          <span className="wordmark">Touchline</span>
         </Link>
         {can.createArticle(user) && (
           <Link to="/editeur/nouveau" className="btn btn-signal studio-write">

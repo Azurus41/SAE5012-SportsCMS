@@ -1,5 +1,5 @@
 *, *::before, *::after { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 24px; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-height) + 24px); }
 body {
   margin: 0; background: var(--page-bg); color: var(--text);
   font: 400 16px/1.55 var(--font-body); -webkit-font-smoothing: antialiased;

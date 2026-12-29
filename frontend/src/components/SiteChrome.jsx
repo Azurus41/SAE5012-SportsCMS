@@ -28,7 +28,7 @@ export function SiteHeader() {
       <div className="container site-header-inner">
         <Link to="/" className="identity" aria-label="Touchline, accueil">
           <BrandMark />
-          <span className="wordmark">touchline</span>
+          <span className="wordmark">Touchline</span>
         </Link>
         <button type="button" className="menu-toggle" aria-expanded={menuOpen} aria-controls="site-menu" onClick={() => setMenuOpen((open) => !open)}>
           <Icon name={menuOpen ? 'x' : 'menu'} size={24} label={menuOpen ? 'Fermer le menu' : 'Ouvrir le menu'} />
