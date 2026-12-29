@@ -9,7 +9,7 @@ export default function AuthScreen({ children }) {
       <main className="login-panel">
         <Link to="/" className="identity" aria-label="Touchline, accueil">
           <BrandMark />
-          <span className="wordmark">touchline</span>
+          <span className="wordmark">Touchline</span>
         </Link>
         {children}
         <Link to="/articles" className="login-back">

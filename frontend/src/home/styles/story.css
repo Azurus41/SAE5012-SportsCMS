@@ -1,6 +1,6 @@
 /* ---------- Du tableau au récit : section fixe pendant le défilement ---------- */
 .data-story { height: 300vh; }
-.data-story-sticky { position: sticky; top: 0; min-height: 100svh; display: grid; grid-template-columns: 1fr 1.15fr; gap: 88px; align-items: center; }
+.data-story-sticky { position: sticky; top: var(--header-height); min-height: calc(100svh - var(--header-height)); display: grid; grid-template-columns: 1fr 1.15fr; gap: 88px; align-items: center; }
 /* Le trait à gauche des étapes se remplit avec le défilement (--progress : 0 à 1). */
 .data-story-steps { position: relative; display: grid; gap: 28px; margin-top: 44px; padding-left: 28px !important; }
 .data-story-steps::before, .data-story-steps::after { content: ''; position: absolute; inset: 4px auto 4px 0; width: 4px; background: var(--border); }
@@ -41,12 +41,14 @@
 .step-2 .is-filled { fill: var(--accent); }
 
 @media (max-width: 899px) {
-  .data-story-sticky { grid-template-columns: 1fr; gap: 28px; align-content: center; padding-block: 24px; }
+  .data-story-sticky { grid-template-columns: 1fr; gap: 28px; align-content: center; padding-block: 16px; }
   .data-story-steps { display: block; margin-top: 20px; padding-left: 20px !important; }
   /* Une seule étape affichée à la fois, celle que montre l'écran. */
   .data-story-steps li { display: none; }
   .data-story-steps li.is-current { display: block; min-height: 122px; }
-  .screen { --row: 43px; --pad: 20px; height: 370px; margin-right: 8px; box-shadow: 8px 8px 0 var(--accent); }
+  /* L'écran rétrécit sur un téléphone peu haut, pour tenir sous l'en-tête fixe. */
+  .screen { --height: clamp(250px, 100svh - 372px, 370px); --row: min(43px, (var(--height) - 88px) / var(--count)); --pad: 20px; height: var(--height); margin-right: 8px; box-shadow: 8px 8px 0 var(--accent); }
+  .cell-label, .cell-value { bottom: calc(var(--row) - 28px); }
   .screen-title { inset: 20px var(--pad) auto; font-size: 32px; }
   .screen-text { display: none; }
   .screen-head { inset: 22px var(--pad) auto; }
