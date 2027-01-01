@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { SceneLabels } from './SceneLabels.js';
 import { createGlint, createModel } from './models/index.js';
-import { Spring, clamp01, lerp, pause, smoothstep, squashAfter } from './motion.js';
+import { Spring, clamp, clamp01, lerp, pause, smoothstep, squashAfter } from './motion.js';
 import { createDataScene } from './scenes/index.js';
 import { createField, setStrokeProgress } from './strokes.js';
 import { CHALK, INK } from '../palette.js';
@@ -197,7 +197,10 @@ export class SportsStageScene {
     on(this.container, 'pointerdown', (e) => this.onPointerDown(e));
     on(window, 'pointermove', (e) => this.onPointerMove(e));
     on(window, 'pointerup', (e) => this.onPointerUp(e));
-    on(window, 'pointercancel', () => this.endDrag());
+    on(window, 'pointercancel', (e) => {
+      this.endDrag();
+      this.releasePointer(e);
+    });
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
     this.resizeObserver.observe(this.container);
@@ -209,11 +212,16 @@ export class SportsStageScene {
     this.visibilityObserver.observe(this.container);
   }
 
-  // Position du curseur, de -1 à 1 sur chaque axe.
+  // Position du curseur, de -1 à 1 sur chaque axe, même quand il sort de la scène (page qui défile).
   trackPointer(event) {
     const box = this.container.getBoundingClientRect();
-    this.pointer.x = ((event.clientX - box.left) / box.width) * 2 - 1;
-    this.pointer.y = -((event.clientY - box.top) / box.height) * 2 + 1;
+    this.pointer.x = clamp(((event.clientX - box.left) / box.width) * 2 - 1, -1, 1);
+    this.pointer.y = clamp(-((event.clientY - box.top) / box.height) * 2 + 1, -1, 1);
+  }
+
+  // Un doigt levé n'est plus nulle part : sans ce retour au centre, l'objet resterait penché vers lui.
+  releasePointer(event) {
+    if (event.pointerType !== 'mouse') this.pointer = { x: 0, y: 0 };
   }
 
   onPointerDown(event) {
@@ -247,11 +255,13 @@ export class SportsStageScene {
   }
 
   onPointerUp(event) {
-    if (!this.drag) return;
-    const { moved } = this.drag;
-    const isInside = this.container.contains(event.target);
-    this.endDrag(event.clientX);
-    if (!moved && isInside) this.onClick();
+    if (this.drag) {
+      const { moved } = this.drag;
+      const isInside = this.container.contains(event.target);
+      this.endDrag(event.clientX);
+      if (!moved && isInside) this.onClick();
+    }
+    this.releasePointer(event);
   }
 
   // Au lâcher, un geste court mais net suffit pour passer au sport voisin.
@@ -459,7 +469,8 @@ export class SportsStageScene {
     if (isFront && open > 0.5) {
       // Rotation donnée à la main, qui ralentit après le lâcher.
       spin.rotateOnWorldAxis(Y_AXIS, this.spinInertia.y * dt);
-      spin.rotateOnWorldAxis(X_AXIS, this.spinInertia.x * dt);
+      // La médaille reste debout : elle ne tourne que sur elle-même.
+      if (sport.rolls) spin.rotateOnWorldAxis(X_AXIS, this.spinInertia.x * dt);
       const slowdown = Math.exp(-dt * 2.2);
       this.spinInertia.x *= slowdown;
       this.spinInertia.y *= slowdown;
@@ -472,7 +483,7 @@ export class SportsStageScene {
       spin.rotateOnWorldAxis(Y_AXIS, dt * 0.3);
     } else {
       // La médaille penche dans le sens de la passe et garde sa face visible.
-      const lean = THREE.MathUtils.clamp((moved / Math.max(dt, 0.001)) * 0.07, -0.5, 0.5);
+      const lean = clamp((moved / Math.max(dt, 0.001)) * 0.07, -0.5, 0.5);
       tilt.rotation.z += (lean - tilt.rotation.z) * ease;
       if (Math.abs(this.spinInertia.y) < 0.4 || !isFront) {
         const sway = new THREE.Quaternion().setFromAxisAngle(Y_AXIS, Math.sin(this.clock * 1.1) * 0.4);

@@ -1,6 +1,7 @@
 // Outils de mouvement partagés par toute la scène.
 
-export const clamp01 = (x) => Math.min(1, Math.max(0, x));
+export const clamp = (x, min, max) => Math.min(max, Math.max(min, x));
+export const clamp01 = (x) => clamp(x, 0, 1);
 export const lerp = (a, b, t) => a + (b - a) * t;
 export const easeOut = (t) => 1 - (1 - clamp01(t)) ** 3;
 

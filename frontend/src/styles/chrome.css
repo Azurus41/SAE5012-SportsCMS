@@ -38,7 +38,10 @@
   .menu a.active { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
   .header-menu { max-height: calc(100vh - var(--header-height)); max-height: calc(100dvh - var(--header-height)); overflow-y: auto; }
   .account-menu { position: static; max-width: 100%; margin-top: 8px; box-shadow: none; }
+  /* Ouverture : il descend en apparaissant. `translate` et `opacity` ne recalculent pas la page. */
+  .header-menu.is-open { animation: menu-open .3s var(--ease-out); }
 }
+@keyframes menu-open { from { opacity: 0; translate: 0 -20px; } }
 @media (min-width: 960px) {
   .menu-toggle { display: none; }
   .header-menu { display: flex; flex: 1; flex-direction: row; align-items: center; justify-content: space-between; width: auto; padding: 0 0 0 56px; }
