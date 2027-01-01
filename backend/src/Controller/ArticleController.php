@@ -37,13 +37,13 @@ class ArticleController extends ApiController
             ->getResult();
         $visible = array_filter($articles, fn (Article $a) => $this->can->readArticle($user, $a));
 
-        return $this->ok(array_values(array_map(fn (Article $a) => $this->out->article($a), $visible)));
+        return $this->ok(array_values(array_map(fn (Article $a) => $this->articleOut($a), $visible)));
     }
 
     #[Route('/articles/{idOrSlug}', methods: ['GET'])]
     public function show(string $idOrSlug): JsonResponse
     {
-        return $this->ok($this->out->article($this->readable($idOrSlug)));
+        return $this->ok($this->articleOut($this->readable($idOrSlug)));
     }
 
     #[Route('/articles', methods: ['POST'])]
@@ -54,7 +54,7 @@ class ArticleController extends ApiController
         $article = $writer->save($this->body($request), null, $user);
         $this->em->flush();
 
-        return $this->ok($this->out->article($article), 201);
+        return $this->ok($this->articleOut($article), 201);
     }
 
     #[Route('/articles/{id}', methods: ['PUT'])]
@@ -66,7 +66,7 @@ class ArticleController extends ApiController
         $writer->save($this->body($request), $article, $user);
         $this->em->flush();
 
-        return $this->ok($this->out->article($article));
+        return $this->ok($this->articleOut($article));
     }
 
     // Suppression logique : l'administrateur peut restaurer l'article.
@@ -82,7 +82,7 @@ class ArticleController extends ApiController
             $this->em->flush();
         }
 
-        return $this->ok($this->out->article($article));
+        return $this->ok($this->articleOut($article));
     }
 
     #[Route('/articles/{id}/restore', methods: ['POST'])]
@@ -94,7 +94,7 @@ class ArticleController extends ApiController
         $article->previousStatus = null;
         $this->em->flush();
 
-        return $this->ok($this->out->article($article));
+        return $this->ok($this->articleOut($article));
     }
 
     #[Route('/articles/{id}/reports', methods: ['POST'])]
@@ -110,7 +110,7 @@ class ArticleController extends ApiController
             $this->em->flush();
         }
 
-        return $this->ok($this->out->article($article));
+        return $this->ok($this->articleOut($article));
     }
 
     #[Route('/articles/{id}/reports', methods: ['DELETE'])]
@@ -121,7 +121,7 @@ class ArticleController extends ApiController
         $article->reports->clear();
         $this->em->flush();
 
-        return $this->ok($this->out->article($article));
+        return $this->ok($this->articleOut($article));
     }
 
     // ---- Notes des blocs ----
@@ -227,6 +227,11 @@ class ArticleController extends ApiController
 
     // ---- Outils ----
 
+    private function articleOut(Article $article): array
+    {
+        return $this->out->article($article, $this->can->moderate($this->currentUser()));
+    }
+
     private function find(string $id): Article
     {
         return $this->em->find(Article::class, $id) ?? $this->notFound('Article introuvable.');
@@ -255,6 +260,8 @@ class ArticleController extends ApiController
             ->getQuery()
             ->getResult();
 
-        return array_map(fn (Rating $r) => $this->out->rating($r), $ratings);
+        $viewer = $this->currentUser();
+
+        return array_map(fn (Rating $r) => $this->out->rating($r, $viewer), $ratings);
     }
 }

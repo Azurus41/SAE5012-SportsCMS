@@ -49,4 +49,4 @@ cd frontend && npm install
 node ../non-code/maquettes/roue-des-sports/build.mjs
 ```
 
-Les modèles 3D reprennent ceux de `frontend/src/components/SportsOrbit.jsx`.
+Les modèles 3D reprennent ceux de l'ancien accueil (`SportsOrbit.jsx`, retiré depuis : voir l'historique Git).

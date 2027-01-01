@@ -9,7 +9,7 @@
 | `controls.css` | Boutons, champs, étiquettes, notifications |
 | `chrome.css` | En-tête, menu du compte, pied de page |
 | `cards.css` | Jaquettes et cartes d'article |
-| `explore.css`, `article.css`, `charts.css`, `authors.css`, `auth.css` | Pages publiques |
+| `explore.css`, `article.css`, `charts.css`, `authors.css`, `auth.css`, `legal.css` | Pages publiques |
 | `studio.css`, `editor.css` | L'outil : chargés seulement avec le studio et l'éditeur |
 
 Les styles de l'accueil sont dans `src/home/styles/`.

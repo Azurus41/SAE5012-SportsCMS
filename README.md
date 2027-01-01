@@ -73,7 +73,7 @@ bash ~/touchline/scripts/deploy-server.sh            # branche main
 
 ou depuis votre poste : `./scripts/deploy-alwaysdata.sh` (clé SSH `~/.ssh/alwaysdata_touchline`). Le script récupère
 la branche, installe les dépendances, applique les migrations Doctrine, construit le front pour `/touchline/` et le publie.
-Vérification de bout en bout : `scripts/smoke-test-api.sh https://deepdraft.fr/touchline` (42 contrôles).
+Vérification de bout en bout : `scripts/smoke-test-api.sh https://deepdraft.fr/touchline` (44 contrôles).
 
 Première installation (déjà faite) : `git clone` du dépôt dans `~/touchline`, base MySQL créée dans l'administration,
 puis `deploy-server.sh` crée `backend/.env.local` où l'on renseigne le mot de passe MySQL.
