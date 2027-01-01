@@ -265,7 +265,7 @@ rendu arrêté hors écran, finesse réduite si l'appareil passe sous 45 images 
 | Section épinglée liée au défilement | CSS `animation-timeline: view()` / `scroll()` avec repli `IntersectionObserver` pour les navigateurs qui ne le gèrent pas | 0 Ko |
 | Séquences (changement de sport) | Web Animations API (`element.animate`) | 0 Ko |
 | Transitions de page | API View Transitions (repli : pas de transition) | 0 Ko |
-| Objets 3D | three.js déjà présent (`SportsOrbit.jsx`) : changer la mise en scène (banc + titulaire) | existant |
+| Objets 3D | three.js déjà présent (`frontend/src/home/three/`) : changer la mise en scène (banc + titulaire) | existant |
 | Défilement doux | **non** par défaut ; Lenis (≈ 3 Ko) seulement si besoin réel | optionnel |
 
 **Budgets** : 60 images/s sur un portable moyen ; scène 3D en pause hors écran ; LCP < 2,5 s ;

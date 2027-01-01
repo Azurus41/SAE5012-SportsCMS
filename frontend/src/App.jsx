@@ -8,6 +8,7 @@ import ExplorePage from './pages/ExplorePage.jsx';
 import ArticlePage from './pages/ArticlePage.jsx';
 import AuthorsPage from './pages/AuthorsPage.jsx';
 import LoginPage from './pages/LoginPage.jsx';
+import { PrivacyPage, TermsPage } from './pages/LegalPages.jsx';
 import ResetPasswordPage from './pages/ResetPasswordPage.jsx';
 
 // L'éditeur et le studio ne servent qu'à l'équipe : chargés à la demande (le lecteur ne les télécharge pas).
@@ -69,6 +70,8 @@ export default function App() {
           <Route path="articles" element={<ExplorePage />} />
           <Route path="articles/:slug" element={<ArticlePage />} />
           <Route path="auteurs" element={<AuthorsPage />} />
+          <Route path="confidentialite" element={<PrivacyPage />} />
+          <Route path="conditions" element={<TermsPage />} />
           <Route path="*" element={<NotFound />} />
         </Route>
         <Route path="studio/*" element={<StudioRoutes />} />

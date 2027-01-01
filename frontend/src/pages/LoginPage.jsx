@@ -152,6 +152,18 @@ export default function LoginPage() {
                   required
                 />
               </label>
+              {/* Nouvel onglet : la saisie en cours n'est pas perdue. */}
+              <p className="muted small">
+                En créant un compte, vous acceptez les{' '}
+                <Link to="/conditions" target="_blank">
+                  conditions d’utilisation
+                </Link>
+                . Vos données sont décrites dans la{' '}
+                <Link to="/confidentialite" target="_blank">
+                  politique de confidentialité
+                </Link>{' '}
+                (nouvel onglet).
+              </p>
             </>
           ) : (
             <>

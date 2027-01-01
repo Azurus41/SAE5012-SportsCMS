@@ -142,8 +142,8 @@ export function SiteFooter() {
         <div className="legal">
           <p>© 2026 Touchline</p>
           <p>
-            <a href="#confidentialite">Politique de confidentialité</a>
-            <a href="#conditions">Conditions d’utilisation</a>
+            <Link to="/confidentialite">Politique de confidentialité</Link>
+            <Link to="/conditions">Conditions d’utilisation</Link>
           </p>
         </div>
       </div>

@@ -68,6 +68,7 @@ check "visiteur : article supprimé invisible" 404 "$(req anon GET "/articles/$i
 check "admin : voit l'article supprimé" 200 "$(req admin GET "/articles/$id")"
 
 check "abonné : note un bloc" 200 "$(req abonne PUT /articles/a-pressing/blocks/b-6/rating '{"value":4}')"
+check "visiteur : notes anonymes" 200 "$(req anon GET /articles/a-pressing/ratings | grep -v -F '"userId":"' || echo 'KO')"
 check "abonné : note hors limites refusée" 422 "$(req abonne PUT /articles/a-pressing/blocks/b-6/rating '{"value":9}')"
 comment="$(req abonne POST /articles/a-pressing/comments '{"text":"Commentaire de test automatique"}')"
 check "abonné : commente" 201 "$comment"
@@ -80,6 +81,7 @@ check "auteur : création de jeu de données refusée" 403 "$(req auteur POST /d
 check "designer : enregistre le thème du site" 200 "$(req designer PUT /themes '{"scope":"site","values":{}}')"
 check "abonné : thème refusé" 403 "$(req abonne PUT /themes '{"scope":"site","values":{}}')"
 check "/users ne contient pas d'e-mail" 200 "$(req anon GET /users | grep -v -F '@' || echo 'KO')"
+check "visiteur : signalements masqués" 200 "$(req anon GET /articles | grep -v -F '"reason":' || echo 'KO')"
 check "abonné : bannissement refusé" 403 "$(req abonne PATCH /users/u-sam '{"banned":true}')"
 
 stamp="$(date +%s)"

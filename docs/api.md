@@ -56,7 +56,7 @@ par le `UserPasswordHasher` de Symfony à la première connexion. L'API ne renvo
 | PUT | `/articles/{id}` | propriétaire, éditeur, admin | Remplace l'article et ses blocs |
 | DELETE | `/articles/{id}` | propriétaire, éditeur, admin | Suppression logique (`status = deleted`) |
 | POST | `/articles/{id}/restore` | admin | Restaure le statut précédent |
-| POST | `/articles/{id}/reports` | connecté | `{ reason }` — un signalement par utilisateur |
+| POST | `/articles/{id}/reports` | connecté | `{ reason }` — un signalement par utilisateur. Le champ `reports` d'un article n'est rempli que pour l'admin (vide pour les autres) |
 | DELETE | `/articles/{id}/reports` | admin | Classe les signalements |
 
 Règles de validation : titre obligatoire ; un article `dashboard` publié contient au moins un bloc `chart` ;
@@ -113,7 +113,7 @@ Champs d'une visualisation selon `chartType` :
 
 | Méthode | Route | Rôle | Description |
 |---|---|---|---|
-| GET | `/articles/{id}/ratings` | tous | `[{ blockId, userId, value }]` |
+| GET | `/articles/{id}/ratings` | tous | `[{ blockId, userId, value }]` : `userId` est `null`, sauf sur les notes de l'utilisateur connecté |
 | PUT | `/articles/{id}/blocks/{blockId}/rating` | connecté non banni | `{ value: 0..5 }` (remplace la note précédente) |
 | GET | `/ratings/summary` | tous | `[{ articleId, average, count }]` (tri « mieux notés ») |
 | GET | `/articles/{id}/comments` | tous | Commentaires |

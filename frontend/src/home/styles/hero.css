@@ -1,7 +1,7 @@
 /* Haut de l'accueil. Deux états : choix du sport (nuit) et sport ouvert (.is-open, couleur du sport).
    Les couleurs d'un sport viennent de home/sports.js ; le reste suit les variables du thème. */
 :where(.home) ul, :where(.home) ol { list-style: none; margin: 0; padding: 0; }
-.home-title { font: 900 clamp(52px, 7.6vw, 116px)/.95 var(--font-display); text-transform: uppercase; text-wrap: balance; }
+.home-title { font: 900 clamp(52px, 7.6vw, 116px)/.95 var(--font-display); text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; }
 
 /* ---------- Cadre ---------- */
 .sports-hero {

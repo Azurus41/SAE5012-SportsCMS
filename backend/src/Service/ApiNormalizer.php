@@ -25,7 +25,8 @@ class ApiNormalizer
         return $this->publicUser($u) + ['email' => $u->getEmail()];
     }
 
-    public function article(Article $a): array
+    // $withReports : réservé aux modérateurs (qui a signalé, et pourquoi, ne doit pas être public).
+    public function article(Article $a, bool $withReports = false): array
     {
         return [
             'id' => $a->id,
@@ -43,7 +44,7 @@ class ApiNormalizer
             'createdAt' => Dates::format($a->createdAt),
             'updatedAt' => Dates::format($a->updatedAt),
             'publishedAt' => Dates::format($a->publishedAt),
-            'reports' => array_values(array_map(fn ($r) => [
+            'reports' => !$withReports ? [] : array_values(array_map(fn ($r) => [
                 'userId' => $r->user->getId(),
                 'reason' => $r->reason,
                 'createdAt' => Dates::format($r->createdAt),
@@ -149,12 +150,13 @@ class ApiNormalizer
         ];
     }
 
-    public function rating(Rating $r): array
+    // Le votant n'est indiqué que sur ses propres notes : les autres sont anonymes.
+    public function rating(Rating $r, ?User $viewer): array
     {
         return [
             'articleId' => $r->block->article->id,
             'blockId' => $r->block->uid,
-            'userId' => $r->user->getId(),
+            'userId' => null !== $viewer && $r->user->getId() === $viewer->getId() ? $viewer->getId() : null,
             'value' => $r->value,
         ];
     }

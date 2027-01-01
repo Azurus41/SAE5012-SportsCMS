@@ -1,15 +1,14 @@
 # Refonte du front : suivi
 
-Branche locale `refonte-front`, créée depuis `main` (PR 11 comprise). Rien n'est poussé ni déployé.
+Refonte fusionnée dans `main` (PR 12), puis en-tête fixe (PR 13). En ligne sur deepdraft.fr/touchline et sur Vercel.
 Identité : `direction-artistique.md`. Règle d'or : **la vitrine bouge, l'outil travaille.**
 
 ## Revenir en arrière
 
 | Besoin | Commande |
 | --- | --- |
-| Retrouver l'état d'avant la refonte | `git switch sauvegarde-accueil-3d` (ou `dev-flashhred`, intacte) |
-| Annuler une seule étape | `git revert <commit>` sur `refonte-front` |
-| Abandonner la refonte | `git switch dev-flashhred` puis `git branch -D refonte-front` |
+| Retrouver l'état d'avant la refonte | `git switch --detach 6dfb1ae` (dernier commit de `main` avant la PR 12) |
+| Annuler un changement | `git revert <commit>` sur une nouvelle branche, puis pull request |
 
 ## Cadre
 
@@ -52,6 +51,5 @@ Identité : `direction-artistique.md`. Règle d'or : **la vitrine bouge, l'outil
 
 ## Reste à vérifier
 
-- Avec le vrai back Symfony (seule l'API simulée a été utilisée) et sur un vrai téléphone.
+- Sur un vrai téléphone (le vrai back Symfony a été testé avant la fusion).
 - Le mouvement réduit : prévu dans `base.css` et dans la 3D, pas testé avec le réglage du système.
-- Liens « Politique de confidentialité » et « Conditions d'utilisation » : pages encore à écrire.
