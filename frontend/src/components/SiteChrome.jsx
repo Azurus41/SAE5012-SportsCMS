@@ -17,14 +17,33 @@ export function BrandMark() {
   );
 }
 
+// Ferme un menu ouvert par un appui en dehors ou par la touche Échap.
+function useCloseOnLeave(ref, open, setOpen) {
+  useEffect(() => {
+    if (!open) return undefined;
+    const close = (e) => {
+      if (!ref.current?.contains(e.target)) setOpen(false);
+    };
+    const esc = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', close);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('mousedown', close);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [ref, open, setOpen]);
+}
+
 export function SiteHeader() {
   const { user } = useSession();
   const [menuOpen, setMenuOpen] = useState(false);
   const { pathname } = useLocation();
+  const headerRef = useRef(null);
   useEffect(() => setMenuOpen(false), [pathname]);
+  useCloseOnLeave(headerRef, menuOpen, setMenuOpen);
 
   return (
-    <header className="site-header">
+    <header className="site-header" ref={headerRef}>
       <div className="container site-header-inner">
         <Link to="/" className="identity" aria-label="Touchline, accueil">
           <BrandMark />
@@ -64,19 +83,7 @@ export function AccountMenu() {
   const navigate = useNavigate();
   const location = useLocation();
 
-  useEffect(() => {
-    if (!open) return undefined;
-    const close = (e) => {
-      if (!ref.current?.contains(e.target)) setOpen(false);
-    };
-    const esc = (e) => e.key === 'Escape' && setOpen(false);
-    document.addEventListener('mousedown', close);
-    document.addEventListener('keydown', esc);
-    return () => {
-      document.removeEventListener('mousedown', close);
-      document.removeEventListener('keydown', esc);
-    };
-  }, [open]);
+  useCloseOnLeave(ref, open, setOpen);
 
   if (!user) {
     const next = encodeURIComponent(location.pathname + location.search);

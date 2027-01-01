@@ -1,6 +1,6 @@
 /* ---------- En-tête : reste en haut de l'écran pendant le défilement ---------- */
 .site-header { position: sticky; top: 0; z-index: 20; background: var(--header-bg); color: var(--header-text); }
-.site-header-inner { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; min-height: var(--header-height); }
+.site-header-inner { display: flex; align-items: center; justify-content: space-between; height: var(--header-height); }
 .identity { display: inline-flex; align-items: center; gap: 10px; color: inherit; }
 .identity:hover { color: inherit; }
 .brand-mark { display: inline-flex; align-items: center; justify-content: center; gap: 3px; flex: none; width: 28px; height: 28px; border-radius: 3px; background: var(--accent); }
@@ -27,13 +27,19 @@
 .account-who small { overflow: hidden; color: var(--muted); font-size: 13px; text-overflow: ellipsis; }
 .account-menu :is(button, a) { display: flex; align-items: center; gap: 10px; min-height: 42px; padding: 0 10px; border: 0; border-radius: var(--radius); background: none; font-size: 15px; text-align: left; }
 .account-menu :is(button, a):hover { background: var(--surface-alt); color: var(--text); }
-/* Menu mobile : il défile dans l'écran s'il est plus haut que lui, et le menu du compte s'y déplie. */
+/* Menu mobile : posé par-dessus la page, sous l'en-tête. Il défile s'il est plus haut que l'écran,
+   et le menu du compte s'y déplie. L'ombre assombrit la page ; clip-path la garde sous l'en-tête. */
 @media (max-width: 959px) {
+  .header-menu {
+    position: absolute; inset: 100% 0 auto; padding: 8px var(--gutter) 28px; background: var(--header-bg);
+    border-bottom: 1px solid color-mix(in srgb, var(--header-text) 30%, transparent);
+    box-shadow: 0 0 0 100vmax rgb(0 0 0 / .55); clip-path: inset(0 0 -100vmax);
+  }
+  .menu a.active { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 6px; }
   .header-menu { max-height: calc(100vh - var(--header-height)); max-height: calc(100dvh - var(--header-height)); overflow-y: auto; }
   .account-menu { position: static; max-width: 100%; margin-top: 8px; box-shadow: none; }
 }
 @media (min-width: 960px) {
-  .site-header-inner { flex-wrap: nowrap; }
   .menu-toggle { display: none; }
   .header-menu { display: flex; flex: 1; flex-direction: row; align-items: center; justify-content: space-between; width: auto; padding: 0 0 0 56px; }
   .menu { flex-direction: row; gap: 32px; }
